@@ -13,10 +13,11 @@ tabledoc は、データセットを人に向けて説明するための規約�
 
 プログラムはどちらの形も読めて、2 つは同じ説明を持ちます。テーブルの列は文字列・真偽値・整数だけなので、SQL のスキーマを持つデータベースならどこにでも置けます。たとえば DuckLake・Iceberg・PostgreSQL・BigQuery です。tabledoc は履歴を持ちません。テーブルを置いたカタログがデータと一緒にバージョン管理します (DuckLake のスナップショット、FDL のバージョン)。カタログにその仕組みが無いときは、ファイルを Git で管理します。
 
-`tabledoc` コマンドは参照実装です。ファイルを検査し、DuckLake のカタログのテーブルに書き (`tabledoc load`)、テーブルからファイルを書き戻し (`tabledoc dump`)、AI アシスタントや人が読む Markdown を書き出します (`tabledoc export --markdown`)。
+`tabledoc` コマンドは参照実装です。書き手が書き始めるファイルを作り (`tabledoc init`)、ファイルを検査し、DuckLake のカタログのテーブルに書き (`tabledoc load`)、テーブルからファイルを書き戻し (`tabledoc dump`)、AI アシスタントや人が読む Markdown を書き出します (`tabledoc export --markdown`)。
 
 ## コマンド
 
+- `tabledoc init`: DuckLake のカタログのテーブルと列から、書き手が書き始めるファイルを作ります ([カタログからファイルのひな形を作る](#カタログからファイルのひな形を作る))
 - `tabledoc validate`: 書き手のファイルを検査します
 - `tabledoc load`: 検査してから、説明を DuckLake のカタログのテーブルに書きます ([DuckLake のカタログに書く](#ducklake-のカタログに書く))
 - `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](#カタログからファイルを書く))
@@ -366,6 +367,34 @@ fdl commit work.sqlite -m "..." --assets build/assets
 - 以前の tabledoc が書いた、この規約のものでないテーブル (`texts`) と、この規約のテーブルにある規約のものでない列は削除します。スキーマのほかのテーブルはそのまま残します。プロファイルのテーブルは書かず、そのまま残します
 - asset の列はこれらのテーブルに書きません。カタログが `fdl clone` の作った作業用メタデータのとき (横に `<catalog>.fdl` フォルダがあるとき)、`load` は `fdl table` と `fdl dependency add` で FDL に宣言します (fdl-cli 0.44 以降の `fdl` が `PATH` にあることが必要です)。宣言するのは、各テーブルの `primary_key` と、列に `asset` があるテーブルの asset の列 (ビューにはどちらも宣言しません)、`hidden` が true のテーブルとビューにプロファイルを作らないことと、説明したほかのテーブルにプロファイルを作ること、SQL が読むほかのデータセット (dbt の `profiles.yml` から) の依存先、それにこれらのテーブルの主キーと asset の列 `files.sha256` とプロファイルを作らないことです。`fdl table --json` と `fdl dependency list --json` と違うものだけを実行し、説明に無いものは FDL の宣言のまま残します
 - コメント (`COMMENT ON`) は書きません
+
+## カタログからファイルのひな形を作る
+
+`tabledoc init` は、書き手が書き始めるファイルを作ります。ルートに `tabledoc.yml` が無ければ `tabledoc.yml` を、DuckLake のカタログのテーブルとビューのうちテーブルのファイルが無いものに、列名を並べたテーブルのファイルを書きます。書き手はそこにタイトルと説明を書き足します。
+
+```bash
+tabledoc init --ducklake work.sqlite
+```
+
+```yaml
+# sales/orders.tabledoc.yml
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+columns:
+- name: order_id
+- name: city_code
+- name: ordered_at
+```
+
+- `--ducklake`: カタログ (既定は `FDL_WORKING`)。`--root`: `tabledoc.yml` のフォルダ (既定は今のフォルダ)。`--schema`: 説明のスキーマ (既定は `_tabledoc`)
+- `--name`: `tabledoc.yml` の `name`。既定は、fdl の作業用メタデータについて `fdl status --json` が返す `remote` の URL の最後の部分、無ければカタログのファイル名から拡張子を除いたものです
+- 対象のテーブルは `load` が書くものと同じです。カタログのすべてのテーブルとビューのうち、説明のスキーマと、テーブル `dataset`・`schemas`・`tables`・`columns`・`files` を持つスキーマのものを除きます
+- `tabledoc.yml` には `$schema` と `name` を書きます。テーブルのファイルには `$schema` と `columns` を書き、列はカタログの順に `name` だけを書きます。ほかのテーブルのファイルと同じく型は書きません
+- テーブルのファイルは、テーブルとの対応が決まる場所に書きます ([テーブルとの対応](#テーブルとの対応))。dbt のプロジェクトでは、そのテーブルを作るモデルのファイルの隣の `<model>.tabledoc.yml` です (プロジェクトのモデルを `target/manifest.json` から読みます。`--manifest` で変えられます)。それ以外は `<schema>/<table>.tabledoc.yml`、`main` スキーマは `<table>.tabledoc.yml` です。manifest の無い dbt のプロジェクトはエラーです。先に `dbt compile` を実行します
+- すでにあるファイルはそのまま残し、無いファイルだけを書きます。テーブルを作ったあとに `init` をもう一度実行すると、新しいテーブルのファイルだけが追加されます。すでにあるファイルがそのテーブルを説明していないときは警告します
+- ルートの下のどこかのテーブルのファイルか以前の形式で説明済みのテーブルには、ファイルを書きません。ルートに `tabledoc.yml` か `queria.yml` があるときは `tabledoc.yml` を書きません
+- 2 つのテーブルが同じファイルになるとき、tabledoc が読まないフォルダ (`target/` や `.` で始まるフォルダなど) にテーブルのファイルを書くことになるとき、tabledoc が別のテーブルのファイルとして読む場所 (別のモデルのファイルの隣や、名前に `/` を含むテーブル) になるときはエラーで、何も書きません。インストールした dbt のパッケージのモデルのファイルはルートの下に無いので、その隣には書きません
+- dbt のプロジェクトでは、モデルのパスの下にテーブルのファイルを書いたときに、`.dbtignore` に `*.tabledoc.yml` が無ければ追加します
+- `init` が書いたファイルは `tabledoc validate` を通ります
 
 ## カタログからファイルを書く
 

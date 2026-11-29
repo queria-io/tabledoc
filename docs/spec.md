@@ -13,10 +13,11 @@ tabledoc is a convention for describing a dataset to people: what each table and
 
 A program reads either form, and the two hold the same description. The tables use only text, booleans and integers, so any database with SQL schemas can hold them: DuckLake, Iceberg, PostgreSQL or BigQuery. tabledoc keeps no history; the catalog that holds the tables versions them with the data (a DuckLake snapshot, an FDL version), and where it does not, the files are kept in Git.
 
-The `tabledoc` command is the reference implementation. It checks the files, writes them into the tables of a DuckLake catalog (`tabledoc load`), writes the files back from the tables (`tabledoc dump`), and writes Markdown for AI assistants and people to read (`tabledoc export --markdown`).
+The `tabledoc` command is the reference implementation. It writes the files an author starts from (`tabledoc init`), checks the files, writes them into the tables of a DuckLake catalog (`tabledoc load`), writes the files back from the tables (`tabledoc dump`), and writes Markdown for AI assistants and people to read (`tabledoc export --markdown`).
 
 ## Commands
 
+- `tabledoc init`: write the files an author starts from, with the tables and columns of a DuckLake catalog ([Starting the files from a catalog](#starting-the-files-from-a-catalog))
 - `tabledoc validate`: check the author's files
 - `tabledoc load`: check them and write the description into the tables of a DuckLake catalog ([Writing into a DuckLake catalog](#writing-into-a-ducklake-catalog))
 - `tabledoc dump`: write the files of the description a catalog holds ([Writing the files from a catalog](#writing-the-files-from-a-catalog))
@@ -366,6 +367,34 @@ fdl commit work.sqlite -m "..." --assets build/assets
 - The tables an earlier tabledoc wrote that are not of the format (`texts`) are dropped, and so are the columns of the format's tables that are not. Other tables of the schema are left as they are. `load` does not write the profile tables, and leaves them as they are
 - Asset columns are not written into these tables. When the catalog is the working metadata `fdl clone` made (the folder `<catalog>.fdl` is beside it), `load` declares them to FDL with `fdl table` and `fdl dependency add`, which have to be on `PATH` (fdl-cli 0.44 or later): each table's `primary_key` and the asset columns of each table whose columns say `asset` (a view has neither), no profile for each table and view whose `hidden` is true and a profile for each other table described, the other datasets the SQL reads (from dbt's `profiles.yml`) as dependencies, and the keys of these tables with `files.sha256` as an asset column and no profile. It runs only what differs from `fdl table --json` and `fdl dependency list --json`, and leaves what the description does not say as FDL has it
 - tabledoc writes no comments (`COMMENT ON`)
+
+## Starting the files from a catalog
+
+`tabledoc init` writes the files an author starts from: `tabledoc.yml` when the root has none, and a table file for each table and view of a DuckLake catalog that has none, with its columns by name. The author then writes the titles and descriptions into them.
+
+```bash
+tabledoc init --ducklake work.sqlite
+```
+
+```yaml
+# sales/orders.tabledoc.yml
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+columns:
+- name: order_id
+- name: city_code
+- name: ordered_at
+```
+
+- `--ducklake`: the catalog (default: `FDL_WORKING`). `--root`: the folder of `tabledoc.yml` (default: here). `--schema`: the description's schema (default: `_tabledoc`)
+- `--name`: the dataset's `name` in `tabledoc.yml`. Default: the last part of the URL of the `remote` that `fdl status --json` gives for fdl's working metadata, else the catalog's file name without its extension
+- The tables are those `load` writes: every table and view of the catalog but those of the description's schema and of each schema that holds the tables `dataset`, `schemas`, `tables`, `columns` and `files`
+- `tabledoc.yml` gets `$schema` and `name`. A table file gets `$schema` and `columns`, each with its `name`, in the catalog's order. Types are not written, as in any table file
+- Each table file is at the place that decides its table ([which table](#which-table)): in a dbt project, `<model>.tabledoc.yml` beside the file of the model that makes it (the project's models in `target/manifest.json`, `--manifest` changes it); else `<schema>/<table>.tabledoc.yml`, or `<table>.tabledoc.yml` for the `main` schema. A dbt project without a manifest is an error: run `dbt compile` first
+- A file already there is left as it is, so `init` can run again after new tables are made. It writes only the files that are missing, and warns of a file already there that does not describe the table it would be for
+- A table described already, in a table file anywhere under the root or in the older format, gets no file. `tabledoc.yml` is not written when the root has `tabledoc.yml` or `queria.yml`
+- Two tables that would get the same file, a table file that would be in a folder tabledoc does not read (such as `target/` or a hidden folder), and a table file that tabledoc would read as another table (beside the file of another model, or for a name with `/` in it), are errors, and nothing is written. Models of installed dbt packages are not placed beside their files, which are not under the root
+- In a dbt project, `*.tabledoc.yml` is added to `.dbtignore` when a table file is written under a model path and `.dbtignore` does not list it
+- What `init` wrote passes `tabledoc validate`
 
 ## Writing the files from a catalog
 

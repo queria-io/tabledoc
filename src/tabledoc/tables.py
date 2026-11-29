@@ -494,7 +494,8 @@ def relations(con: Any, catalog: str, schema: str = SCHEMA) -> tuple[set[Key], s
     kept = [(s, n, v) for s, n, v in found if s.lower() not in skipped]
     columns: dict[Key, dict[str, str]] = {(s, n): {} for s, n, _ in kept}
     for s, n, name, kind in con.execute(
-        "SELECT schema_name, table_name, column_name, data_type FROM duckdb_columns() WHERE database_name = ?",
+        "SELECT schema_name, table_name, column_name, data_type FROM duckdb_columns() WHERE database_name = ? "
+        "ORDER BY schema_name, table_name, column_index",
         [catalog],
     ).fetchall():
         if (s, n) in columns:

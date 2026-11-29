@@ -15,6 +15,9 @@ from .report import Report
 
 README = "README.md"
 DEFAULT_MANIFEST = Path("target") / "manifest.json"
+DBTIGNORE = ".dbtignore"
+#: The line of `.dbtignore` that keeps dbt from parsing the table files.
+DBTIGNORED = f"*{source.TABLE_SUFFIX}"
 
 
 @dataclass(frozen=True)
@@ -163,20 +166,33 @@ def _warn_unlisted(
             )
 
 
-def _check_dbtignore(root: Path, written: list[source.Table], report: Report) -> None:
-    """dbt parses every yml under its model paths; a table file there has to be in .dbtignore."""
+def model_folders(root: Path) -> list[Path]:
+    """The model paths of the dbt project at ``root``; none outside a dbt project."""
     project = root / "dbt_project.yml"
     if not project.is_file():
-        return
+        return []
     loaded = yaml.safe_load(project.read_text(encoding="utf-8"))
     paths = (loaded.get("model-paths") if isinstance(loaded, dict) else None) or ["models"]
-    folders = [(root / str(p)).resolve() for p in paths]
-    if not any(t.path.name.endswith(source.TABLE_SUFFIX) and any(f in t.path.parents for f in folders) for t in written):
-        return
-    ignore = root / ".dbtignore"
+    return [(root / str(p)).resolve() for p in paths]
+
+
+def under_models(path: Path, folders: list[Path]) -> bool:
+    """Whether ``path`` is a table file that dbt would parse, under one of ``folders``."""
+    return path.name.endswith(source.TABLE_SUFFIX) and any(f in path.resolve().parents for f in folders)
+
+
+def dbtignored(root: Path) -> bool:
+    """Whether the `.dbtignore` at ``root`` lists the table files."""
+    ignore = root / DBTIGNORE
     lines = ignore.read_text(encoding="utf-8").splitlines() if ignore.is_file() else []
-    if not any(line.strip().lstrip("/").removeprefix("**/") == f"*{source.TABLE_SUFFIX}" for line in lines):
-        report.error("dbtignore", f"add *{source.TABLE_SUFFIX} to .dbtignore, or dbt parses the table files", ignore)
+    return any(line.strip().lstrip("/").removeprefix("**/") == DBTIGNORED for line in lines)
+
+
+def _check_dbtignore(root: Path, written: list[source.Table], report: Report) -> None:
+    """dbt parses every yml under its model paths; a table file there has to be in .dbtignore."""
+    folders = model_folders(root)
+    if any(under_models(t.path, folders) for t in written) and not dbtignored(root):
+        report.error("dbtignore", f"add {DBTIGNORED} to .dbtignore, or dbt parses the table files", root / DBTIGNORE)
 
 
 def _warn_metrics(tables: list[source.Table], report: Report) -> None:
