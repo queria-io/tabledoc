@@ -109,3 +109,38 @@ def test_export_site_writes_the_folder(write, tmp_path):
     assert main(["export", "--root", str(write(FILES)), "--site", str(out)]) == 0
     assert (out / "sales" / "orders" / "index.html").is_file()
     assert (out / ".tabledoc-export").is_file()
+
+
+def test_links_to_documents_with_spaces_or_non_ascii_names_point_at_pages(write):
+    files = {
+        **FILES,
+        "tabledoc.yml": FILES["tabledoc.yml"].replace("documents: [docs/method.md]", "documents: [docs/手法.md]"),
+        "README.md": "See [the method](docs/手法.md).\n",
+        "docs/手法.md": "# Method\n",
+    }
+    home = site(write, files)["index.html"]
+    assert '<a href="%E6%89%8B%E6%B3%95.html">the method</a>' in home
+
+
+def test_two_markdown_files_with_the_same_page_are_an_error(write):
+    files = {
+        **FILES,
+        "tabledoc.yml": FILES["tabledoc.yml"].replace("documents: [docs/method.md]", "documents: [docs/index.md]"),
+        "docs/index.md": "# Index\n",
+    }
+    with pytest.raises(SpecError, match="same page"):
+        site(write, files)
+
+
+def test_a_schema_without_a_record_has_its_name_as_title_and_is_found(write):
+    files = {**FILES, "tabledoc.yml": FILES["tabledoc.yml"].replace("schemas: [{name: sales, title: Sales}]\n", "")}
+    pages = site(write, files)
+    assert "<title>sales – Shop</title>" in pages["sales/index.html"]
+    assert {"kind": "schema", "name": "sales", "title": "", "text": "", "path": "sales/index.html"} in json.loads(
+        pages["search.json"]
+    )
+
+
+def test_only_a_table_page_folds_its_sql(write):
+    files = {**FILES, "docs/method.md": "# Method\n\n## SQL\n\n```sql\nselect 2\n```\n"}
+    assert "<details>" not in site(write, files)["method.html"]

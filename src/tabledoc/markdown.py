@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import posixpath
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -120,7 +120,7 @@ def _summary(description: Any) -> str:
     return re.split(r"\n[ \t]*\n", str(description or "").strip())[0]
 
 
-def _semantics(column: dict[str, Any], joins: list[str] = ()) -> str:
+def _semantics(column: dict[str, Any], joins: Sequence[str] = ()) -> str:
     also = f" (joins {', '.join(joins)})" if joins else ""
     entity = f"identifier: {column['entity']}{also}" if column.get("entity") else None
     dimension = f"dimension: {column['dimension']}" if column.get("dimension") else None

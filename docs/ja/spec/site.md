@@ -53,3 +53,4 @@ tabledoc export --site site/
 
 - `export --markdown` と同じ決まりに従います。フォルダに同じパスのファイルがあると `--force` を付けない限り何も書きません。フォルダには `.tabledoc-export` を書きます。エラーがあると (`--strict` では警告も) 何も書きません
 - サイトが書くパス (`index.html`、`llms.txt`、`search.json`、文書の `.html`) にデータセットのファイルがあるとエラーです
+- 同じページになる Markdown のファイルが 2 つある (同じフォルダの `README.md` と `index.md`) とエラーです

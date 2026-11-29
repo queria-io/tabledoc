@@ -18,6 +18,7 @@ import posixpath
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, unquote
 
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
@@ -53,9 +54,10 @@ def _rewrite_links(tokens: list[Token], here: str, pages: set[str]) -> None:
         if not isinstance(href, str) or not _local(href):
             continue
         target, hash_, fragment = href.partition("#")
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(here), target)) if target else ""
+        # markdown-it percent-encodes the href (spaces, non-ASCII), while the pages are by their plain paths.
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(here), unquote(target))) if target else ""
         if resolved in pages:
-            token.attrSet("href", _relative(_page_of(resolved), here) + hash_ + fragment)
+            token.attrSet("href", quote(_relative(_page_of(resolved), here)) + hash_ + fragment)
 
 
 def _anchor_columns(tokens: list[Token]) -> None:
@@ -77,12 +79,17 @@ def _fold_sql(body: str) -> str:
     )
 
 
-def _html(text: str, here: str, pages: set[str]) -> str:
-    md = MarkdownIt("commonmark", {"html": False}).enable("table")
-    tokens = md.parse(text)
+_MD = MarkdownIt("commonmark", {"html": False}).enable("table")
+
+
+def _html(text: str, here: str, pages: set[str], *, table: bool) -> str:
+    """The page's body. Only a table's page has the column anchors and the folded SQL."""
+    tokens = _MD.parse(text)
     _rewrite_links(tokens, here, pages)
+    if not table:
+        return _MD.renderer.render(tokens, _MD.options, {})
     _anchor_columns(tokens)
-    return _fold_sql(md.renderer.render(tokens, md.options, {}))
+    return _fold_sql(_MD.renderer.render(tokens, _MD.options, {}))
 
 
 STYLE = """
@@ -156,13 +163,13 @@ def _words(*values: Any) -> str:
     return " ".join(flat)
 
 
-def _search(d: Description, docs: list[str]) -> list[dict[str, str]]:
+def _search(d: Description, schemas: list[dict[str, Any]], docs: list[str]) -> list[dict[str, str]]:
     def entry(kind: str, name: str, record: dict[str, Any], path: str, *more: Any) -> dict[str, str]:
         text = _words(_summary(record), record.get("topics"), record.get("synonyms"), *more)
         return {"kind": kind, "name": name, "title": str(record.get("title") or ""), "text": text, "path": path}
 
     entries = [entry("dataset", d.dataset["name"], d.dataset, "index.html")]
-    entries += [entry("schema", s["name"], s, f"{s['name']}/index.html") for s in d.schemas]
+    entries += [entry("schema", s["name"], s, f"{s['name']}/index.html") for s in schemas]
     for t in d.tables:
         if t.get("hidden"):
             continue
@@ -211,13 +218,22 @@ def render(d: Description) -> dict[str, bytes]:
     flat = markdown._in(d, lang)
     pages = sorted(p for p in files if p.endswith(".md"))
     pages_set = set(pages)
-    written = {_page_of(p) for p in pages} | {LLMS, SEARCH}
+    by_page: dict[str, list[str]] = {}
+    for p in pages:
+        by_page.setdefault(_page_of(p), []).append(p)
+    same = sorted(" and ".join(ps) for ps in by_page.values() if len(ps) > 1)
+    if same:
+        raise SpecError(f"{'; '.join(same)} would have the same page; move or rename one")
+    written = set(by_page) | {LLMS, SEARCH}
     clash = sorted(written & set(files))
     if clash:
         raise SpecError(f"{', '.join(clash)} in the dataset is at a path the site writes; move or rename it")
 
     dataset = _title(flat.dataset, flat.dataset["name"])
-    schemas = {s["name"]: s for s in flat.schemas}
+    declared = {s["name"]: s for s in flat.schemas}
+    # A schema with tables but no record of its own still has a page, as in export --markdown.
+    inferred = sorted({t["schema"] for t in flat.tables} - set(declared))
+    schemas = {**declared, **{n: {"name": n} for n in inferred}}
     tables = {f"{t['schema']}/{t['name']}": t for t in flat.tables}
     home = [(README, dataset)]
 
@@ -238,11 +254,12 @@ def render(d: Description) -> dict[str, bytes]:
     for path in pages:
         title, description, trail = about(path)
         full = title if path == README else f"{title} – {dataset}"
-        body = _html(files[path].decode("utf-8"), path, pages_set)
+        is_table = posixpath.basename(path) == README and posixpath.dirname(path) in tables
+        body = _html(files[path].decode("utf-8"), path, pages_set, table=is_table)
         site[_page_of(path)] = _document(lang, full, description, path, dataset, trail, body).encode("utf-8")
     docs = [p for p in pages if posixpath.basename(p) != README]
     site[LLMS] = _llms(flat).encode("utf-8")
-    site[SEARCH] = (json.dumps(_search(flat, docs), ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    site[SEARCH] = (json.dumps(_search(flat, list(schemas.values()), docs), ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     return site
 
 
