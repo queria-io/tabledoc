@@ -561,6 +561,18 @@ def test_an_entity_tabledoc_does_not_know_is_noted(write):
     assert "main.t.b: entity shop_id" in report.findings[0].message
 
 
+def test_an_entity_that_is_not_text_is_a_schema_error(write):
+    root = write({"tabledoc.yml": DATASET + "name: d\n", "t.tabledoc.yml": TABLE + "columns: [{name: a, entity: [x, y]}]\n"})
+    _, report = run(root)
+    assert report.failed
+
+
+def test_a_distribution_without_an_id_is_a_schema_error(write):
+    _, report = run(write({"tabledoc.yml": DATASET + "name: d\ndistributions: [a, {url: https://x/1}]\n"}))
+    assert report.failed
+    assert "defined-twice" not in codes(report)
+
+
 def test_two_distributions_with_one_id_are_an_error(write):
     _, report = run(
         write({"tabledoc.yml": DATASET + "name: d\ndistributions: [{id: a, url: https://x/1}, {id: a, url: https://x/2}]\n"})

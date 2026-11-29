@@ -160,8 +160,9 @@ def _document(
 
 
 def _json_ld(data: dict[str, Any]) -> str:
-    # "</" would end the script element early.
-    return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    # "</script" would end the script element early, and "<!--" followed by "<script" would
+    # keep the real end tag from ending it; JSON reads "\u003c" as "<".
+    return json.dumps(data, ensure_ascii=False, indent=1).replace("<", "\\u003c")
 
 
 def _work(kind: str, entry: dict[str, Any]) -> dict[str, Any]:
@@ -176,13 +177,13 @@ def _period(coverage: dict[str, Any]) -> str | None:
     return f"{'..' if start is None else start}/{'..' if end is None else end}"
 
 
-#: A contributor's first role among these decides the schema.org property; others are `contributor`.
 def _download(entry: dict[str, Any]) -> dict[str, Any]:
     """A distribution as schema.org DataDownload."""
     named = {"name": entry.get("title"), "contentUrl": entry.get("url"), "encodingFormat": entry.get("format")}
     return {"@type": "DataDownload", **{k: v for k, v in named.items() if v}}
 
 
+#: A contributor's first role among these decides the schema.org property; others are `contributor`.
 ROLES = {"creator": "creator", "publisher": "publisher"}
 
 

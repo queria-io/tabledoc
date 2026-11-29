@@ -163,9 +163,9 @@ columns:
     description: databases の db と同じ
 ```
 
-- Any of tabledoc's keys whose value is text, or a list of text, takes either form: `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, and the `title` and `url` of licenses, sources and contributors, say. A list becomes a map from a tag to a list
-- Values that point at something, or come from a fixed set, hold one value: `name`, `repository`, `primary_key`, `entity`, `language`, `$schema`, `issued`, `update_frequency`, `dimension`, `granularity`, `agg`, `expr`, `sql`, `depends_on`, `id`, `roles`, `hidden`, `image`, `spatial_coverage`, `temporal_coverage`, and the paths in `documents`. Written in other languages, they would no longer point at the same table, column or file
-- The tables hold the text of `title`, `title_reading`, `description`, `topics` and `synonyms` in every language. Of the other text (`homepage`, licenses, sources, contributors and a metric's `description`) they hold the one in `language`, and tabledoc warns when it is written in more
+- Any of tabledoc's keys whose value is text, or a list of text, takes either form: `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, and the `title` and `url` of licenses, sources, contributors and distributions, say. A list becomes a map from a tag to a list
+- Values that point at something, or come from a fixed set, hold one value: `name`, `repository`, `primary_key`, `entity`, `language`, `$schema`, `issued`, `update_frequency`, `dimension`, `granularity`, `agg`, `expr`, `sql`, `depends_on`, `id`, `roles`, `format`, `hidden`, `image`, `spatial_coverage`, `temporal_coverage`, and the paths in `documents`. Written in other languages, they would no longer point at the same table, column or file
+- The tables hold the text of `title`, `title_reading`, `description`, `topics` and `synonyms` in every language. Of the other text (`homepage`, licenses, sources, contributors, distributions and a metric's `description`) they hold the one in `language`, and tabledoc warns when it is written in more
 - Keys under `annotations:` are the reader's own
 - A tag is checked as BCP 47. A map with no text is an error
 - In a dbt project's yml, `description` is the text alone, in `language`. dbt does not take a map there

@@ -111,3 +111,12 @@ def test_links_with_spaces_and_the_repository(write):
     readme = render(d)["README.md"].decode()
     assert "- Repository: https://example.com/repo\n" in readme
     assert "- [Data dictionary.md](<Data dictionary.md>)\n" in readme
+
+
+def test_an_identifier_links_to_its_definition_in_the_dataset_language(write):
+    files = dict(FILES)
+    files["tabledoc.yml"] = FILES["tabledoc.yml"].replace("language: en", "language: ja")
+    report = Report()
+    d = read(Options(write(files), with_source=False), report)
+    orders = render(d)["sales/orders/README.md"].decode()
+    assert "[small_area](https://tabledoc.queria.io/ja/spec/identifiers#small_area)" in orders

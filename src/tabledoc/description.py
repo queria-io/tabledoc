@@ -200,7 +200,8 @@ def _note_entities(shaped: list[dict[str, Any]], by_key: dict[Any, source.Table]
     for t in shaped:
         for c in t.get("columns") or []:
             name = c.get("entity")
-            if name and name not in entities.KNOWN:
+            # A non-text entity is a schema error already reported.
+            if isinstance(name, str) and name not in entities.KNOWN:
                 report.info(
                     "unknown-entity",
                     f"{t['schema']}.{t['name']}.{c['name']}: entity {name} is not one tabledoc knows",
@@ -368,9 +369,12 @@ def _by_id(
     for key, single in (("contributors", "contributor"), ("distributions", "distribution")):
         seen: set[str] = set()
         for c in dataset.get(key) or []:
-            if isinstance(c, dict) and c.get("id") in seen:
+            # An entry that is not an object, or has no id, is a schema error already reported.
+            if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+                continue
+            if c["id"] in seen:
                 report.error("defined-twice", f"{single} {c['id']} is written twice", paths[0])
-            seen.add(c.get("id") if isinstance(c, dict) else None)
+            seen.add(c["id"])
     records = [dataset, *tables]
     for key, single in (("licenses", "license"), ("sources", "source")):
         defined: dict[str, dict[str, Any]] = {}

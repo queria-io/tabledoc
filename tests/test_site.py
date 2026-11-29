@@ -161,8 +161,8 @@ def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
     index = pages["index.html"]
     start = index.index('<script type="application/ld+json">') + len('<script type="application/ld+json">')
     raw = index[start : index.index("</script>", start)]
-    assert "</script> " not in raw
-    ld = json.loads(raw.replace("<\\/", "</"))
+    assert "<" not in raw
+    ld = json.loads(raw)
     assert ld["@type"] == "Dataset"
     assert ld["name"] == "Shop"
     assert ld["description"] == "Sales of a shop. </script>"
