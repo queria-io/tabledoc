@@ -547,3 +547,33 @@ def test_a_link_in_angle_brackets_may_hold_spaces(write):
     d = read(Options(write(files), with_source=False), report)
     assert not report.failed and not report.findings, report.render()
     assert {f.path for f in d.files} == {"guide.md", "docs/my notes.md", "img/a b.png"}
+
+
+def test_an_entity_tabledoc_does_not_know_is_noted(write):
+    root = write(
+        {
+            "tabledoc.yml": DATASET + "name: d\n",
+            "t.tabledoc.yml": TABLE + "columns: [{name: a, entity: city}, {name: b, entity: shop_id}]\n",
+        }
+    )
+    _, report = run(root)
+    assert [(f.code, f.level.value) for f in report.findings] == [("unknown-entity", "info")]
+    assert "main.t.b: entity shop_id" in report.findings[0].message
+
+
+def test_two_distributions_with_one_id_are_an_error(write):
+    _, report = run(
+        write({"tabledoc.yml": DATASET + "name: d\ndistributions: [{id: a, url: https://x/1}, {id: a, url: https://x/2}]\n"})
+    )
+    assert codes(report) == ["defined-twice"]
+
+
+def test_the_identifiers_page_has_every_code_system_tabledoc_knows():
+    from pathlib import Path
+
+    from tabledoc import entities
+
+    docs = Path(__file__).parent.parent / "docs"
+    for page in (docs / "spec" / "identifiers.md", docs / "ja" / "spec" / "identifiers.md"):
+        headings = [line[3:] for line in page.read_text(encoding="utf-8").splitlines() if line.startswith("## ")]
+        assert headings == list(entities.KNOWN), page

@@ -177,6 +177,12 @@ def _period(coverage: dict[str, Any]) -> str | None:
 
 
 #: A contributor's first role among these decides the schema.org property; others are `contributor`.
+def _download(entry: dict[str, Any]) -> dict[str, Any]:
+    """A distribution as schema.org DataDownload."""
+    named = {"name": entry.get("title"), "contentUrl": entry.get("url"), "encodingFormat": entry.get("format")}
+    return {"@type": "DataDownload", **{k: v for k, v in named.items() if v}}
+
+
 ROLES = {"creator": "creator", "publisher": "publisher"}
 
 
@@ -198,6 +204,7 @@ def dataset_ld(record: dict[str, Any]) -> dict[str, Any]:
         "url": record.get("homepage"),
         "license": [_work("CreativeWork", x) for x in record.get("licenses") or []],
         "isBasedOn": [_work("CreativeWork", x) for x in record.get("sources") or []],
+        "distribution": [_download(d) for d in record.get("distributions") or []],
         **people,
         "datePublished": record.get("issued"),
         "temporalCoverage": _period(coverage) if coverage else None,

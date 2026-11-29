@@ -21,6 +21,7 @@ FILES = {
     + "  - {name: shop, description: 'a | b', entity: shop_id}\n"
     + "  - {name: day, dimension: time, granularity: day}\n"
     + "  - {name: receipt, asset: true}\n"
+    + "  - {name: area, entity: small_area}\n"
     + "metrics: [{name: total, agg: sum, expr: amount}]\n",
     "sales/orders.md": "How to read it. ![chart](../docs/chart.png)\n",
     "sales/daily.tabledoc.yml": TABLE + "title: Daily\nsql: select day, count(*) from sales.orders group by day\n",
@@ -62,6 +63,8 @@ def test_table_has_columns_semantics_lineage_and_its_guide(write):
     assert "| `shop` |  | a \\| b | identifier: shop_id |" in orders
     assert "| `day` |  |  | dimension: time; granularity: day |" in orders
     assert "| `receipt` |  |  | asset: a file of the row |" in orders
+    # A code system tabledoc knows links to its definition.
+    assert "| `area` |  |  | identifier: [small_area](https://tabledoc.queria.io/spec/identifiers#small_area) |" in orders
     assert "| `total` | sum | `amount` |  |" in orders
     assert "## Read by\n\n- [`sales.daily`](../daily/README.md)\n" in orders
     # The guide's link was rewritten for its path in the dataset, so it still reaches the image.

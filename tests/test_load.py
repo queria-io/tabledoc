@@ -32,7 +32,7 @@ def project(write):
             "README.md": "Overview.\n",
             "sales/orders.tabledoc.yml": TABLE
             + "title: Orders\ndescription: One row is one order.\nprimary_key: [id]\n"
-            + "columns:\n  - {name: id, description: The order, entity: order}\n"
+            + "columns:\n  - {name: id, description: The order, entity: corporate_number}\n"
             + "  - {name: file, asset: true}\n",
             "sales/orders.md": "Guide.\n",
             "sales/recent.tabledoc.yml": TABLE + "description: The last orders.\n",
@@ -66,7 +66,7 @@ def test_writes_the_tables_and_the_folder_for_fdl_commit(write, catalog, tmp_pat
     assert held(catalog, "table_licenses", "schema_name", "table_name", "license_id", "position") == [("", "", "CC-BY-4.0", 0)]
     assert held(catalog, "schemas", "schema_name") == [("sales",)]
     assert held(catalog, "tables", "table_name", "hidden") == [("extra", True), ("orders", False), ("recent", False)]
-    assert held(catalog, "columns", "column_name", "entity") == [("id", "order")]
+    assert held(catalog, "columns", "column_name", "entity") == [("id", "corporate_number")]
     assert held(catalog, "descriptions", "schema_name", "table_name", "column_name", "language", "title", "title_reading", "description") == [
         ("", "", "", "und", "Shop", "ショップ", None),
         ("sales", "orders", "", "und", "Orders", None, "One row is one order."),
@@ -90,7 +90,8 @@ def test_every_key_has_its_row(write, catalog):
             + "topics: [retail, trade]\nsynonyms: [store]\nspatial_coverage: [JP]\n"
             + "temporal_coverage: {start: 2020}\n"
             + "sources: [{id: site, title: Site, url: https://site.example}]\n"
-            + "contributors: [{id: city, title: City, roles: [publisher, rightsHolder]}]\n",
+            + "contributors: [{id: city, title: City, roles: [publisher, rightsHolder]}]\n"
+            + "distributions: [{id: csv, url: https://shop.example/a.csv, format: text/csv}]\n",
             "cover.png": b"PNG",
             "sales/recent.tabledoc.yml": TABLE + "description: x\ntopics: [latest]\nhidden: true\nsources: [site]\n"
             + "columns: [{name: id, title_reading: アイディー, dimension: categorical}]\n"
@@ -115,6 +116,9 @@ def test_every_key_has_its_row(write, catalog):
     assert held(catalog, "sources", "id", "title", "url") == [("site", "Site", "https://site.example")]
     assert held(catalog, "table_sources", "table_name", "source_id") == [("", "site"), ("recent", "site")]
     assert held(catalog, "contributors", "id", "title", "position") == [("city", "City", 0)]
+    assert held(catalog, "distributions", "id", "url", "format", "position") == [
+        ("csv", "https://shop.example/a.csv", "text/csv", 0)
+    ]
     assert held(catalog, "contributor_roles", "contributor_id", "role") == [("city", "publisher"), ("city", "rightsHolder")]
     assert held(catalog, "tables", "table_name", "hidden") == [("orders", False), ("recent", True)]
     assert held(catalog, "columns", "table_name", "column_name", "dimension") == [

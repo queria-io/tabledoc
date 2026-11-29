@@ -22,6 +22,7 @@
     "licenses": { "$ref": "#/$defs/licenses" },
     "sources": { "$ref": "#/$defs/sources" },
     "contributors": { "$ref": "#/$defs/contributors" },
+    "distributions": { "$ref": "#/$defs/distributions" },
     "temporal_coverage": { "$ref": "#/$defs/temporalCoverage" },
     "spatial_coverage": { "$ref": "#/$defs/spatialCoverage" },
     "image": { "$ref": "#/$defs/path", "description": "Path of an image that stands for the dataset, relative to the root. It is sent with the documents." },
@@ -121,6 +122,20 @@
           "title": { "$ref": "#/$defs/text" },
           "url": { "$ref": "#/$defs/text" },
           "roles": { "$ref": "#/$defs/strings" }
+        }
+      }
+    },
+    "distributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "url"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "$ref": "#/$defs/text" },
+          "url": { "$ref": "#/$defs/text" },
+          "format": { "type": "string", "minLength": 1, "description": "The file format: a media type such as text/csv, or a name such as Parquet." }
         }
       }
     },

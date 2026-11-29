@@ -16,11 +16,12 @@ Write these keys in `tabledoc.yml` ([Files](/spec/files)):
 | `licenses` | Whether they may use, change and redistribute the data. A license with an SPDX identifier, or one in tabledoc's list such as `JP-PDL-1.0`, is written by its `id` alone |
 | `sources` | Where the data comes from. A table that comes from one source refers to it by `id` |
 | `contributors` | Who made, publishes and holds the rights to the data (`roles`) |
+| `distributions` | Where to download the data, and in which format |
 | `update_frequency`, `issued` | How often the data changes, and when it was first published |
 | `temporal_coverage`, `spatial_coverage` | The period and the area the data covers |
 | `homepage`, `repository` | Where to read more, and where the code that builds the data is |
 
-For each table, write what one row is in the first paragraph of its `description`, and its `primary_key`. Give each column that holds a code shared with other data, such as a municipality code, an `entity` ([Semantics](/spec/semantics)): the receivers find the columns they can join on by it.
+For each table, write what one row is in the first paragraph of its `description`, and its `primary_key`. Give each column that holds a code shared with other data, such as a municipality code, an `entity` ([Semantics](/spec/semantics)): the receivers find the columns they can join on by it. Use a name from [Identifiers](/spec/identifiers) when one fits, so the column joins with other datasets that use the same name.
 
 ## Check the description
 

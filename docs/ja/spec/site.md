@@ -52,6 +52,7 @@ tabledoc export --site site/
 | `url` | `homepage` |
 | `license` | ライセンスごとに `CreativeWork`。`title`（無ければ `id`）と `url` |
 | `isBasedOn` | 出典ごとに同じ形の `CreativeWork` |
+| `distribution` | 配布ファイルごとの `DataDownload`。`title` を `name`、`url` を `contentUrl`、`format` を `encodingFormat` に入れる |
 | `creator`・`publisher`・`contributor` | 作成者ごとに `title` と `url` を持つ `Organization`。`roles` にその役割があれば（最初に書いたもの）`creator` か `publisher` に、無ければ `contributor` に入れる |
 | `datePublished` | `issued` |
 | `temporalCoverage` | `temporal_coverage` を `<start>/<end>` で。終わりが開いていれば `..` |

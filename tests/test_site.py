@@ -154,6 +154,7 @@ def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
         + "issued: 2026-01-01\ntemporal_coverage: {start: 2020}\nspatial_coverage: [JP]\n"
         + "licenses: [CC-BY-4.0]\nsources: [{id: pos, title: POS, url: https://example.com/pos}]\n"
         + "contributors: [{id: shop, title: The shop, roles: [publisher]}, {id: me, title: Me}]\n"
+        + "distributions: [{id: csv, title: CSV, url: https://example.com/orders.csv, format: text/csv}]\n"
         + "schemas: [{name: sales, title: Sales}]\ndocuments: [docs/method.md]\n"
     )
     pages = site(write, files)
@@ -170,6 +171,10 @@ def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
     assert ld["isBasedOn"] == [{"@type": "CreativeWork", "name": "POS", "url": "https://example.com/pos"}]
     assert ld["publisher"] == [{"@type": "Organization", "name": "The shop"}]
     assert ld["contributor"] == [{"@type": "Organization", "name": "Me"}]
+    assert ld["distribution"] == [
+        {"@type": "DataDownload", "name": "CSV", "contentUrl": "https://example.com/orders.csv", "encodingFormat": "text/csv"}
+    ]
+    assert "- Distributions: [CSV](https://example.com/orders.csv) (text/csv)" in pages["README.md"]
     assert ld["temporalCoverage"] == "2020/.."
     assert ld["spatialCoverage"] == ["JP"]
     assert "application/ld+json" not in pages["sales/orders/index.html"]

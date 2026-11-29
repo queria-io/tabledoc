@@ -43,7 +43,7 @@ Titles, descriptions and the words people search by, in each language.
 
 ## Rights and sources
 
-Licenses, sources and contributors, and which table each applies to.
+Licenses, sources, contributors and distributions, and which table each applies to.
 
 | Table | Primary key | Other columns |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ Licenses, sources and contributors, and which table each applies to.
 | `table_sources` | `schema_name`, `table_name`, `source_id` | `position` |
 | `contributors` | `id` | `title`, `url`, `position` |
 | `contributor_roles` | `contributor_id`, `role` | |
+| `distributions` | `id` | `title`, `url`, `format`, `position` |
 
 ## Coverage, lineage and files
 

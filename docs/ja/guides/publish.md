@@ -16,11 +16,12 @@ description: 公開・共有するデータセットの説明を書き、人と 
 | `licenses` | データを利用・改変・再配布できるか。SPDX の識別子があるライセンスと、`JP-PDL-1.0` など tabledoc の一覧にあるライセンスは `id` だけで書きます |
 | `sources` | データの出典。1 つの出典から作ったテーブルは、その出典を `id` で参照します |
 | `contributors` | データの作成者・公開者・権利者（`roles`） |
+| `distributions` | データをダウンロードできる場所と、その形式 |
 | `update_frequency`、`issued` | データの更新の頻度と、最初に公開した日 |
 | `temporal_coverage`、`spatial_coverage` | データが対象とする期間と地域 |
 | `homepage`、`repository` | 詳しい説明のページと、データを作るコードのリポジトリ |
 
-各テーブルには、`description` の最初の段落に 1 行が何かを書き、`primary_key` を書きます。市区町村コードなど、ほかのデータと共通のコードを持つ列には `entity` を書きます（[セマンティクス](/ja/spec/semantics)）。使う人は、この値で結合できる列を見つけます。
+各テーブルには、`description` の最初の段落に 1 行が何かを書き、`primary_key` を書きます。市区町村コードなど、ほかのデータと共通のコードを持つ列には `entity` を書きます（[セマンティクス](/ja/spec/semantics)）。使う人は、この値で結合できる列を見つけます。当てはまるものがあれば[識別子](/ja/spec/identifiers)の名前を使います。同じ名前を使うほかのデータセットと結合できます。
 
 ## 説明を検査する
 

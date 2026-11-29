@@ -223,11 +223,16 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         {**_plain({k: c.get(k) for k in ("id", "title", "url")}), **({"roles": roles[c["id"]]} if c["id"] in roles else {})}
         for c in sorted(found.get("contributors") or [], key=lambda c: c.get("position", 0))
     ]
+    distributions = [
+        _plain({k: d.get(k) for k in ("id", "title", "url", "format")})
+        for d in sorted(found.get("distributions") or [], key=lambda d: d.get("position", 0))
+    ]
     dataset = {
         **texts.get(("", "", ""), {}),
         **{k: values[k] for k in DATASET_KEYS if k in values},
         **_on(("", ""), found, licenses, sources),
         **({"contributors": contributors} if contributors else {}),
+        **({"distributions": distributions} if distributions else {}),
         **_temporal(values.get("temporal_start"), values.get("temporal_end")),
         **({"image": values["image"]} if values.get("image") else {}),
     }
