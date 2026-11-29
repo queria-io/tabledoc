@@ -68,7 +68,7 @@ dbt のプロジェクトでは先に `dbt compile` を実行し、`dbt_project.
 
 ## 仕様
 
-ドキュメントと仕様は [tabledoc.queria.io/ja](https://tabledoc.queria.io/ja) にあります (元のファイルは [docs/ja/spec.md](docs/ja/spec.md))。JSON Schema は [src/tabledoc/schemas](src/tabledoc/schemas) にあり、`https://tabledoc.queria.io/schemas/` で配っています。
+ドキュメントと仕様は [tabledoc.queria.io/ja](https://tabledoc.queria.io/ja) にあります (元のファイルは [docs/ja/spec/](docs/ja/spec))。JSON Schema は [src/tabledoc/schemas](src/tabledoc/schemas) にあり、`https://tabledoc.queria.io/schemas/` で配っています。
 
 ## ライセンス
 
