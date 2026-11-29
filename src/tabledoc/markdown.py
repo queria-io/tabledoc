@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import posixpath
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -120,8 +120,9 @@ def _summary(description: Any) -> str:
     return re.split(r"\n[ \t]*\n", str(description or "").strip())[0]
 
 
-def _semantics(column: dict[str, Any]) -> str:
-    entity = f"identifier: {column['entity']}" if column.get("entity") else None
+def _semantics(column: dict[str, Any], joins: Sequence[str] = ()) -> str:
+    also = f" (joins {', '.join(joins)})" if joins else ""
+    entity = f"identifier: {column['entity']}{also}" if column.get("entity") else None
     dimension = f"dimension: {column['dimension']}" if column.get("dimension") else None
     grain = f"granularity: {column['granularity']}" if column.get("granularity") else None
     asset = "asset: a file of the row" if column.get("asset") else None
@@ -163,9 +164,20 @@ def _guide_of(record: dict[str, Any]) -> str | None:
     return next((p for p in record.get("documents") or [] if posixpath.basename(p) == README), None)
 
 
-def _table(d: Description, table: Table, readers: dict[str, list[str]], keys: set[str]) -> str:
+def _joins(column: dict[str, Any], table: Table, entities: dict[str, list[str]], here: str) -> list[str]:
+    """Links to the other tables in the dataset with a column of the same `entity`."""
+    others = [k for k in entities.get(column.get("entity") or "", []) if k != _key(table)]
+    return [_table_link(k, here, set(others))[2:] for k in others]
+
+
+def _table(
+    d: Description, table: Table, readers: dict[str, list[str]], keys: set[str], entities: dict[str, list[str]]
+) -> str:
     here = _path(table["schema"], table["name"])
-    columns = [[f"`{c['name']}`", c.get("title"), c.get("description"), _semantics(c)] for c in table.get("columns") or []]
+    columns = [
+        [f"`{c['name']}`", c.get("title"), c.get("description"), _semantics(c, _joins(c, table, entities, here))]
+        for c in table.get("columns") or []
+    ]
     metrics = [[f"`{m['name']}`", m.get("agg"), f"`{m['expr']}`" if m.get("expr") else "", m.get("description")]
                for m in table.get("metrics") or []]
     reads = [_table_link(r, here, keys) for r in table.get("depends_on") or []]
@@ -255,19 +267,28 @@ def render(d: Description) -> dict[str, bytes]:
     for t in tables:
         for r in t.get("depends_on") or []:
             readers.setdefault(r, []).append(_key(t))
+    entities: dict[str, list[str]] = {}
+    for t in tables:
+        for e in dict.fromkeys(c["entity"] for c in t.get("columns") or [] if c.get("entity")):
+            entities.setdefault(e, []).append(_key(t))
     written = {s["name"]: s for s in d.schemas}
     schemas = [written.get(n, {"name": n}) for n in sorted({*written, *(t["schema"] for t in tables)})]
     pages = {
         README: _dataset(d, schemas, tables),
         **{_path(s["name"]): _schema(d, s, [t for t in tables if t["schema"] == s["name"]]) for s in schemas},
-        **{_path(t["schema"], t["name"]): _table(d, t, readers, keys) for t in tables},
+        **{_path(t["schema"], t["name"]): _table(d, t, readers, keys, entities) for t in tables},
     }
     others = {f.path: d.content(f) for f in d.files if f.path not in pages}
     return {**others, **{p: text.encode("utf-8") for p, text in pages.items()}}
 
 
 def export(d: Description, out: Path, *, force: bool = False) -> list[str]:
-    """Write :func:`render`'s files under ``out``. Refused when one is already there, unless ``force``.
+    """Write :func:`render`'s files under ``out``. Refused when one is already there, unless ``force``."""
+    return write(render(d), out, force=force)
+
+
+def write(rendered: dict[str, bytes], out: Path, *, force: bool = False) -> list[str]:
+    """Write ``rendered`` under ``out``. Refused when one is already there, unless ``force``.
 
     ``out`` gets a `.tabledoc-export` file, so that reading the root does not read the copies in it.
     """
@@ -275,7 +296,6 @@ def export(d: Description, out: Path, *, force: bool = False) -> list[str]:
         raise SpecError(f"{out} is inside .fdl/, which only fdl writes; give a folder outside it")
     if out.exists() and not out.is_dir():
         raise SpecError(f"{out} is a file; give a folder")
-    rendered = render(d)
     clash = sorted(p for p in rendered if (out / p).exists())
     if clash and not force:
         raise SpecError(f"{', '.join(clash)} already in {out}; give --force to replace them")

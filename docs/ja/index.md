@@ -28,6 +28,7 @@ tabledoc は、説明を決まった語彙でコードの隣に書き、ビル�
 ```
 
 - Markdown: `tabledoc export --markdown` が、データセットとテーブルごとにファイルを 1 つ書き出します。AI アシスタントに渡したり、データと一緒に公開したりします
+- 静的サイト: `tabledoc export --site` が、それぞれのファイルの隣に HTML のページを書き、`llms.txt` と検索の索引も書きます。そのまま公開できます
 - DuckLake: `tabledoc load` が、説明をデータの隣のスキーマ `_tabledoc` のテーブルに書きます。説明はデータと一緒にバージョン管理されます (たとえば [FDL](https://fdl.queria.io/ja) で)。`tabledoc dump` はそのテーブルからファイルを書き戻します
 
 ## しないこと
