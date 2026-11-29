@@ -28,6 +28,7 @@ tabledoc keeps the description next to the code, in a fixed vocabulary, and chec
 ```
 
 - Markdown: `tabledoc export --markdown` writes one file for the dataset and one for each table, to hand to an AI assistant or publish with the data
+- Static site: `tabledoc export --site` writes an HTML page next to each of those files, with `llms.txt` and a search index, to publish as it is
 - DuckLake: `tabledoc load` writes the description into the tables of the schema `_tabledoc`, next to the data, so it is versioned with the data (by [FDL](https://fdl.queria.io), say). `tabledoc dump` writes the files back from them
 
 ## What it does not do

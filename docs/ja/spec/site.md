@@ -45,6 +45,7 @@ tabledoc export --site site/
 - `kind` は `dataset`・`schema`・`table`・`column`・`document` のどれか
 - `name` は名前 (`<schema>.<table>`、`<schema>.<table>.<column>`、文書はデータセットの中のパス)、`title` は表示名、`text` は説明の最初の段落・topics・synonyms・`entity`
 - `path` はページのサイトからの相対パス。列は `<schema>/<table>/index.html#column-<name>`
+- `hidden: true` のテーブルとその列は含めません
 
 検索欄は、入力した語をすべて `name`・`title`・`text` のどれかに含む項目を、大文字と小文字を区別せずに表示します。`search.json` をサイトから読むので、HTTP で配信したサイトで動きます。ディスクから直接開いたページでは動きません。
 

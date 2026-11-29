@@ -11,6 +11,7 @@ tabledoc は、データセットのテーブルを人と AI が読める形に�
 - dbt のプロジェクトでは、説明・SQL・依存関係を `target/manifest.json` から取ります
 - Python からは `tabledoc.read` で、検査した説明を読めます。ガイドとそこから参照するファイルはパスと sha256 で並べます
 - `tabledoc export --markdown <フォルダ>` は、テーブルごとに Markdown のファイルを 1 つ (列、semantic、主キー、依存関係、SQL、ガイド) と、それらを一覧にするデータセットのファイルを書き出します。AI アシスタントや人がそのまま読めます
+- `tabledoc export --site <フォルダ>` は、データセットの静的サイトを書き出します。その Markdown のファイルごとに HTML のページを隣に置き、`llms.txt` と検索の索引も書きます
 - 同じ説明をテーブルでも表せます。スキーマ `_tabledoc` の第三正規形のテーブルで、SQL のデータベースならデータの隣に置けます。`tabledoc load` はそれを DuckLake のカタログに書き、説明はデータと一緒にバージョン管理されます ([FDL](https://fdl.queria.io) など)。`tabledoc dump` はそこからファイルを書き戻します
 
 ## インストール
@@ -62,6 +63,7 @@ tabledoc load --ducklake work.sqlite   # 検査して、カタログの _tabledo
 tabledoc dump --ducklake work.sqlite --out description/   # カタログからファイルを書き戻す
 tabledoc profile --ducklake lake.sqlite   # データを数えてプロファイルのテーブルに書く (fdl を使わないとき)
 tabledoc export --markdown ai-docs/   # テーブルごとの Markdown を書き出す
+tabledoc export --site site/          # 静的サイトを書き出す
 ```
 
 dbt のプロジェクトでは先に `dbt compile` を実行し、`dbt_project.yml` の隣に `tabledoc.yml` を書きます。

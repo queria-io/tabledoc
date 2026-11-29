@@ -45,6 +45,7 @@ The site's index in the form of [llms.txt](https://llmstxt.org/): the dataset's 
 - `kind` is `dataset`, `schema`, `table`, `column` or `document`
 - `name` is the name (`<schema>.<table>`, `<schema>.<table>.<column>`, or a document's path in the dataset), `title` the title, and `text` the first paragraph of the description, the topics, the synonyms and the `entity`
 - `path` is the page, relative to the site: `<schema>/<table>/index.html#column-<name>` for a column
+- A table with `hidden: true` and its columns are not in it
 
 The search box finds the entries whose `name`, `title` or `text` holds each word typed, regardless of case. It reads `search.json` from the site, so it works when the site is served over HTTP, not when the page is opened from a disk.
 

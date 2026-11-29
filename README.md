@@ -11,6 +11,7 @@ tabledoc makes a dataset's tables readable by people and AI. It takes what dbt a
 - In a dbt project, descriptions, SQL and lineage come from `target/manifest.json`
 - From Python, `tabledoc.read` returns the checked description, with the guides and the files they link to by path and sha256
 - `tabledoc export --markdown <folder>` writes one Markdown file per table (columns, semantics, primary key, lineage, SQL and the guide) and one for the dataset that lists them, for AI assistants and people to read
+- `tabledoc export --site <folder>` writes a static site of the dataset: an HTML page next to each of those Markdown files, `llms.txt` and a search index
 - The same description has a second form: the tables of the schema `_tabledoc`, in third normal form, which any SQL database can hold next to the data. `tabledoc load` writes them into a DuckLake catalog, where they are versioned with the data (by [FDL](https://fdl.queria.io), say), and `tabledoc dump` writes the files back from them
 
 ## Install
@@ -62,6 +63,7 @@ tabledoc load --ducklake work.sqlite   # check, then write it into the catalog's
 tabledoc dump --ducklake work.sqlite --out description/   # the files again, from the catalog
 tabledoc profile --ducklake lake.sqlite   # count the data into the profile tables (without fdl)
 tabledoc export --markdown ai-docs/   # one Markdown file per table, for AI to read
+tabledoc export --site site/          # a static site, for people and AI
 ```
 
 In a dbt project, run `dbt compile` first, and write `tabledoc.yml` next to `dbt_project.yml`.

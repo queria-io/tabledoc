@@ -12,7 +12,7 @@ from .description import Options, read
 from .dump import Source, dump
 from .init import Start, init
 from .load import Target, load
-from .markdown import export
+from . import markdown, site
 from .profile import Target as Counted
 from .profile import profile
 from .report import Level, Report, SpecError
@@ -60,9 +60,11 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--ducklake", default=None, help="the DuckLake catalog (default: FDL_WORKING)")
     r.add_argument("--data-path", default=None, help="where the data files are (default: FDL_DATA_PATH, else the catalog's)")
     r.add_argument("--schema", default="_tabledoc", help="the schema of the description (default: _tabledoc)")
-    e = commands.add_parser("export", help="check the description and write it as Markdown, one file per table")
+    e = commands.add_parser("export", help="check the description and write it as Markdown or as a static site")
     _common(e)
-    e.add_argument("--markdown", type=Path, required=True, help="the folder to write the Markdown into")
+    to = e.add_mutually_exclusive_group(required=True)
+    to.add_argument("--markdown", type=Path, help="the folder to write the Markdown into, one file per table")
+    to.add_argument("--site", type=Path, help="the folder to write the static site into")
     e.add_argument("--force", action="store_true", help="replace the files already there")
     return p
 
@@ -127,8 +129,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "export":
             described = read(options, report)
             if not (report.failed or (args.strict and report.of(Level.WARNING))):
-                written = export(described, args.markdown, force=args.force)
-                print(f"wrote {len(written)} files in {args.markdown}", file=sys.stderr)
+                out, writer = (args.site, site.export) if args.site else (args.markdown, markdown.export)
+                written = writer(described, out, force=args.force)
+                print(f"wrote {len(written)} files in {out}", file=sys.stderr)
         else:
             catalog = _catalog(args.ducklake)
             data = args.data_path or os.environ.get("FDL_DATA_PATH")
