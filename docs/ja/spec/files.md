@@ -1,0 +1,166 @@
+---
+title: ファイル
+sidebar:
+  label: ファイル
+description: "tabledoc.yml、テーブルのファイル、ファイルとテーブルの対応、ライセンス・出典・作成者、言語を定めます。"
+---
+
+パスは `tabledoc.yml` のあるフォルダ (以下ルート) からの相対パスです。
+
+```
+tabledoc.yml              データセット (名前は固定)
+README.md                 データセットの概要 (任意)
+<schema>/<table>.tabledoc.yml   テーブル
+<schema>/<table>.md             テーブルのガイド (任意)
+```
+
+1 つのテーブルの説明を 1 つのファイルに書き、どのテーブルの説明かはファイルの名前と置き場所で決めます。ほかの文書は `documents` にパスを並べるので ([ガイドと文書](/ja/spec/documents))、ルートの中のどこに置いてもかまいません。
+
+dbt のプロジェクトでは、テーブルのファイルをモデルの `.sql` の隣に置きます。`<model>.sql` の隣の `<model>.tabledoc.yml` と `<model>.md` です。dbt の yml にはテストなどビルドに要るものだけを書けます ([dbt のプロジェクト](/ja/spec/dbt))。
+
+`.` で始まるフォルダと、`target/`・`dbt_packages/`・`node_modules/`・`.venv/` は読みません。
+
+## tabledoc.yml
+
+データセット 1 つの説明です。
+
+```yaml
+$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
+name: boj
+title: 日本銀行 時系列統計
+title_reading: ニチギンジケイレツトウケイ
+description: 日本銀行の時系列統計データ検索サイトの全ての統計です。
+language: ja
+topics: [日本銀行, 金利, 物価]
+synonyms: [日銀統計]
+update_frequency: irregular
+licenses:
+  - id: boj-copyright
+    title: 日本銀行 著作権・免責事項
+    url: https://www.boj.or.jp/about/copyright.htm
+sources:
+  - id: search-site
+    title: 日本銀行 時系列統計データ検索サイト
+    url: https://www.stat-search.boj.or.jp/
+contributors:
+  - id: boj
+    title: 日本銀行
+    url: https://www.boj.or.jp/
+    roles: [rightsHolder]
+spatial_coverage: [JP]
+image: docs/cover.png
+schemas:
+  - name: timeseries
+    title: 時系列統計
+documents:
+  - docs/methodology.md
+```
+
+| キー | 必須 | 内容 |
+| --- | --- | --- |
+| `$schema` | 必須 | 書式とバージョン |
+| `name` | 必須 | データセットの名前。`^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
+| `title`・`title_reading`・`description`・`topics`・`synonyms`・`homepage`・`language`・`issued`・`update_frequency` | | `title_reading` はタイトルの読み (日本語ならカタカナなど) です。`synonyms` は検索に使う別名です。`homepage` はリポジトリ以外のデータセットの Web ページで、無ければ書きません。`language` は BCP 47 のタグで、言語を付けずに書いた文字列の言語です ([言語](/ja/spec/files#言語))。`issued` は `YYYY-MM-DD` です。`update_frequency` は `continuous`・`daily`・`weekly`・`monthly`・`quarterly`・`yearly`・`irregular` のどれかです |
+| `repository` | | データセットのソースコードのリポジトリの URL。例: `https://github.com/queria-io/dataset-boj`。省くと `tabledoc load` は Git の `origin` を使います |
+| `licenses`・`sources`・`contributors`・`temporal_coverage`・`spatial_coverage` | | [ライセンス・出典・作成者](/ja/spec/files#ライセンス出典作成者)。`licenses`・`sources` と期間・地域は、テーブルのファイルに書くとそのテーブルだけの値になります |
+| `image` | | データセットを表す画像のパス。文書と一緒に送り、ルートからのパスのまま置きます |
+| `schemas` | | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`documents` (スキーマの文書) |
+| `documents` | | データセットの文書のパス |
+| `annotations` | | ほかの読み手のキー。読み手の名前ごとに書きます ([ほかの読み手のキー](/ja/spec/semantics#ほかの読み手のキー)) |
+
+## テーブルのファイル
+
+テーブル 1 つの説明です。名前が `<table>.tabledoc.yml` で、`$schema` が `https://tabledoc.queria.io/schemas/table/v1.json` の YAML をテーブルのファイルとして読みます。ほかの YAML (dbt の yml など) はテーブルのファイルとして読みません。キーは dbt の `models:` の 1 項目と同じで、dbt に無いキー (`title`・`primary_key`・`sources` など) は同じ階層に並べます。
+
+```yaml
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+name: series
+title: 系列の一覧
+description: |-
+  検索サイトの全 DB の系列の一覧です。1 行が 1 系列です。
+primary_key: [db, series_code]
+sources: [search-site]
+columns:
+  - name: db
+    title: DB 名
+    description: databases の db と同じ
+    dimension: categorical
+  - name: series_code
+    title: 系列コード
+  - name: last_update
+    title: 最終更新日
+    dimension: time
+    granularity: day
+```
+
+| キー | 内容 |
+| --- | --- |
+| `name` | テーブル名。書くときはファイル名と同じにします ([テーブルとの対応](/ja/spec/files#テーブルとの対応)) |
+| `title`・`title_reading`・`description`・`topics`・`synonyms` | `topics` は GitHub のリポジトリのトピックと同じものです |
+| `hidden` | `true` にすると、一覧と検索に出しません。ほかのテーブルが読むだけのテーブルなどに使います。既定は `false` です |
+| `primary_key` | 1 行を識別する列の並び |
+| `licenses`・`sources`・`temporal_coverage`・`spatial_coverage` | データセットと違うときだけ書きます |
+| `sql`・`depends_on` | dbt で作らないテーブルの、元の SQL と元のテーブル |
+| `documents` | テーブルの文書のパス |
+| `columns` | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`asset` と、semantic のキー (`entity`・`dimension`・`granularity`) |
+| `metrics` | 集計のしかた ([semantic](/ja/spec/semantics)) |
+| `annotations` | ほかの読み手のキー |
+
+型・NULL・行数は書きません。構造はデータの置き場が持ちます。
+
+`asset: true` は、列の値がその行に属するファイルのパスであることを表します。
+
+## テーブルとの対応
+
+- 名前と置き場所で決めます。`<schema>/<table>.tabledoc.yml` は `<schema>.<table>` を説明します。ルートの直下に置いたファイルは `main` スキーマです
+- dbt のプロジェクトでは、モデルのファイル (`<model>.sql`、Python のモデルは `<model>.py`) の隣の `<model>.tabledoc.yml` がそのモデルのテーブルを説明します。テーブル名はモデルの `schema` と `alias` で決まります。隣にモデルの無いテーブルのファイルはエラーです
+- それ以外の場所に置いたテーブルのファイルと、ファイル名と違う `name` はエラーです
+- dbt はモデルのパスの下の yml をすべて構文解析し、テーブルのファイルの `sources` を dbt の `sources:` として読もうとします。テーブルのファイルを置く dbt のプロジェクトは、`.dbtignore` に `*.tabledoc.yml` を書きます。書いていないと tabledoc はエラーにします
+
+## ライセンス・出典・作成者
+
+ライセンス・出典・作成者には、それぞれ `id` を付けます。短く、変えず、データセットの中で重複しない値にします。テーブルは `id` で参照するので、タイトルを直しても参照する側は変わりません。
+
+```yaml
+licenses:
+  - CC-BY-4.0                       # id だけ
+  - id: boj-copyright
+    title: 日本銀行 著作権・免責事項
+    url: https://www.boj.or.jp/about/copyright.htm
+sources:
+  - id: search-site
+    title: 日本銀行 時系列統計データ検索サイト
+    url: https://www.stat-search.boj.or.jp/
+```
+
+- 1 つの項目は `tabledoc.yml` かいずれかのテーブルのファイルに 1 回だけ全部書き、ほかの場所では `id` だけを書きます (`sources: [search-site]`)
+- 同じ `id` の項目とキーがすべて一致する項目 (`{id, title, url}` に対する `{id, url}` など) は、その項目を参照します。同じ `id` でキーの値が違う項目を書くとエラーです
+- SPDX の識別子があるライセンスは、それを `id` にします。tabledoc は [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json) にあるライセンスの題・URL・条件を持っています。一部の SPDX のライセンスと、`JP-PDL-1.0` など SPDX の識別子が無い利用規約です。これらの `id` のライセンスは `id` だけを書き、残りは tabledoc が埋めます。ほかのキーを書いたときは tabledoc の値を使い、警告を出します
+- `id` だけを書いたライセンスで、どこにも定義が無く tabledoc も知らないものは、`id` だけのライセンスとして扱います。どこにも定義の無い出典の `id` はエラーです
+- ライセンスは `{id, url, title, commercial_use, share_alike, attribution_required}`、出典は `{id, title, url}`、作成者は `{id, title, url, roles}` です。作成者はデータセットにだけ書きます
+
+## 言語
+
+人が読む文字列は、複数の言語で書けます。値を BCP 47 のタグから文字列への対応で書くか、文字列だけを書きます。文字列だけのときは、データセットの `language` の言語として読みます。
+
+```yaml
+language: ja
+title:
+  ja: 日本銀行時系列統計
+  en: Bank of Japan time-series statistics
+topics:
+  ja: [日本銀行, 金利]
+  en: [Bank of Japan, interest rates]
+columns:
+  - name: db
+    title: {ja: データベース, en: Database}
+    description: databases の db と同じ
+```
+
+- tabledoc のキーのうち、値が文字列か文字列の一覧のものは、どちらの形でも書けます。たとえば `title`・`title_reading`・`description`・`topics`・`synonyms`・`homepage` と、ライセンス・出典・作成者の `title`・`url` です。一覧はタグから一覧への対応にします
+- 何かを指す値と、決まった語彙から選ぶ値は、値を 1 つだけ持ちます。`name`・`repository`・`primary_key`・`entity`・`language`・`$schema`・`issued`・`update_frequency`・`dimension`・`granularity`・`agg`・`expr`・`sql`・`depends_on`・`id`・`roles`・`hidden`・`image`・`spatial_coverage`・`temporal_coverage` と、`documents` のパスです。言語ごとに変えると、同じテーブル・列・ファイルを指せなくなるためです
+- テーブルには `title`・`title_reading`・`description`・`topics`・`synonyms` をすべての言語で書きます。ほかの文字列 (`homepage`、ライセンス・出典・作成者、metric の `description`) は `language` の言語の値だけを書き、複数の言語で書いたときは警告を出します
+- `annotations:` の下のキーは、それぞれの読み手が決めます
+- タグは BCP 47 として検査します。文字列が 1 つも無い対応はエラーです
+- dbt のプロジェクトの yml では、`description` は文字列だけで、`language` の言語として読みます。dbt はそこに対応を受け付けません
+- `tabledoc.read` はこれらの値を常に対応で返します。文字列だけの値は `{<language>: 文字列}`、`language` が無ければ `{und: 文字列}` になります
