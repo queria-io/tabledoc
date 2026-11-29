@@ -3,17 +3,38 @@ title: tabledoc
 sidebar:
   label: Introduction
   order: 1
-description: Makes a dataset's tables readable by people and AI, from dbt's manifest and the descriptions people and AI write.
+description: A format for describing a dataset's tables in YAML and Markdown, kept in Git with the code, and a tool that checks it and writes it out for people and AI.
 ---
 
-tabledoc makes a dataset's tables readable by people and AI. It takes what dbt already knows about the tables (descriptions, SQL and lineage from `target/manifest.json`), adds what people and AI write in YAML and Markdown (titles, column descriptions, identifiers, guides), checks the result, and writes it as Markdown files or as tables in a DuckLake catalog.
+tabledoc is a format for describing a dataset's tables, and a command that checks the description and writes it out for the people and AI that read the data. The author writes the description in YAML and Markdown files, keeps them in Git next to the code that builds the data, and reviews changes to them like changes to the code.
 
-- One YAML file per table, next to a Markdown guide. Keys follow dbt's `models:` entries
-- Semantics (identifiers, dimensions, metrics) follow dbt's semantic layer
-- In a dbt project, descriptions, SQL and lineage come from `target/manifest.json`
-- From Python, `tabledoc.read` returns the checked description, with the guides and the files they link to by path and sha256
-- `tabledoc export --markdown <folder>` writes one Markdown file per table (columns, semantics, primary key, lineage, SQL and the guide) and one for the dataset that lists them, for AI assistants and people to read
-- The same description has a second form: the tables of the schema `_tabledoc`, in third normal form, which any SQL database can hold next to the data. `tabledoc load` writes them into a DuckLake catalog, where they are versioned with the data (by [FDL](https://fdl.queria.io), say), and `tabledoc dump` writes the files back from them
+## The problem it solves
+
+A table's columns, types and row counts can be read from the database. What the table means cannot: what one row is, what each code stands for, which columns join with other data, under which license it can be used, where it came from, and what to watch out for. That knowledge is written in a wiki, a spreadsheet or a catalog's web page, apart from the code that builds the table, and it drifts from the data as the code changes.
+
+tabledoc keeps the description next to the code, in a fixed vocabulary, and checks it against the build:
+
+- One table is described in one YAML file, next to its SQL, with a Markdown guide beside it
+- The vocabulary covers what people and AI need to use a table correctly: titles and descriptions, licenses, sources and contributors, identifiers that join with other datasets, dimensions and metrics
+- `tabledoc validate` checks the files in CI, so a description that does not match the tables fails like a test
+- In a dbt project, descriptions, SQL and lineage come from dbt, and the keys dbt has no place for are added in the table files
+
+## How it works
+
+```
+  YAML and Markdown in Git ─┐
+  dbt's manifest (optional) ─┴─▶ tabledoc validate ─▶ Markdown for AI and people
+                                                    └▶ the _tabledoc tables of a DuckLake catalog
+```
+
+- Markdown: `tabledoc export --markdown` writes one file for the dataset and one for each table, to hand to an AI assistant or publish with the data
+- DuckLake: `tabledoc load` writes the description into the tables of the schema `_tabledoc`, next to the data, so it is versioned with the data (by [FDL](https://fdl.queria.io), say). `tabledoc dump` writes the files back from them
+
+## What it does not do
+
+- It does not connect to a database to collect tables or keep a live copy of their state. It describes what the author writes, at the version the author writes it for
+- It does not search across datasets, manage access or track usage. Those belong to the catalog or service that reads the description
+- It keeps no history. Git keeps the files, and a DuckLake catalog keeps its versions
 
 ## Install
 
@@ -21,53 +42,4 @@ tabledoc makes a dataset's tables readable by people and AI. It takes what dbt a
 uv tool install tabledoc   # or: pip install tabledoc
 ```
 
-## Use
-
-```
-tabledoc.yml                  the dataset
-README.md                     its overview
-sales/orders.tabledoc.yml     the table sales.orders
-sales/orders.md               its guide
-```
-
-```yaml
-# tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
-name: shop
-title: Shop sales
-language: en
-licenses: [CC-BY-4.0]
-```
-
-```yaml
-# sales/orders.tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: Orders
-description: One row is one order.
-primary_key: [order_id]
-columns:
-  - name: city_code
-    entity: city
-  - name: ordered_at
-    dimension: time
-    granularity: day
-metrics:
-  - name: revenue
-    agg: sum
-    expr: amount
-```
-
-```bash
-tabledoc init --ducklake work.sqlite   # start the files from the catalog's tables and columns
-tabledoc validate            # check
-tabledoc load --ducklake work.sqlite   # check, then write it into the catalog's _tabledoc schema
-tabledoc dump --ducklake work.sqlite --out description/   # the files again, from the catalog
-tabledoc profile --ducklake lake.sqlite   # count the data into the profile tables (without fdl)
-tabledoc export --markdown ai-docs/   # one Markdown file per table, for AI to read
-```
-
-In a dbt project, run `dbt compile` first, and write `tabledoc.yml` next to `dbt_project.yml`.
-
-## Specification
-
-The [specification](/spec) defines the files, the checks and what `tabledoc.read` returns. The JSON Schemas are served at `https://tabledoc.queria.io/schemas/`.
+[Getting started](/getting-started) describes a first table. The [specification](/spec) defines the files, the checks and what each command writes. The JSON Schemas are served at `https://tabledoc.queria.io/schemas/`.

@@ -3,71 +3,43 @@ title: tabledoc
 sidebar:
   label: はじめに
   order: 1
-description: dbt の manifest と人や AI が書いた説明から、データセットのテーブルを人と AI が読める形にします。
+description: データセットのテーブルの説明を YAML と Markdown で書き、コードと一緒に Git で管理する書式と、それを検査して人と AI に向けて書き出すツールです。
 ---
 
-tabledoc は、データセットのテーブルを人と AI が読める形にするツールです。dbt がテーブルについて持っている情報 (`target/manifest.json` の説明・SQL・依存関係) に、人や AI が YAML と Markdown で書いた説明 (名前、列の説明、識別子、ガイド) を重ねて検査し、Markdown のファイルか DuckLake のカタログのテーブルとして書き出します。
+tabledoc は、データセットのテーブルを説明するための書式と、その説明を検査してデータを読む人と AI に向けて書き出すコマンドです。書き手は説明を YAML と Markdown のファイルに書き、データを作るコードの隣に置いて Git で管理します。説明の変更も、コードの変更と同じようにレビューします。
 
-- テーブルごとに YAML を 1 つ書き、隣に Markdown のガイドを置きます。キーは dbt の `models:` の項目と同じです
-- semantic (識別子・ディメンション・メトリクス) は dbt のセマンティックレイヤーの書き方に合わせています
-- dbt のプロジェクトでは、説明・SQL・依存関係を `target/manifest.json` から取ります
-- Python からは `tabledoc.read` で、検査した説明を読めます。ガイドとそこから参照するファイルはパスと sha256 で並べます
-- `tabledoc export --markdown <フォルダ>` は、テーブルごとに Markdown のファイルを 1 つ (列、semantic、主キー、依存関係、SQL、ガイド) と、それらを一覧にするデータセットのファイルを書き出します。AI アシスタントや人がそのまま読めます
-- 同じ説明をテーブルでも表せます。スキーマ `_tabledoc` の第三正規形のテーブルで、SQL のデータベースならデータの隣に置けます。`tabledoc load` はそれを DuckLake のカタログに書き、説明はデータと一緒にバージョン管理されます ([FDL](https://fdl.queria.io) など)。`tabledoc dump` はそこからファイルを書き戻します
+## 解決する課題
+
+テーブルの列・型・行数はデータベースから読めます。テーブルの意味は読めません。1 行が何を表すか、各コードが何を指すか、どの列でほかのデータと結合できるか、どのライセンスで使えるか、どこから取得したか、使うときに何に気をつけるか、です。この知識はテーブルを作るコードとは別の Wiki・スプレッドシート・カタログの画面に書かれ、コードが変わるたびにデータとずれていきます。
+
+tabledoc は、説明を決まった語彙でコードの隣に書き、ビルドと照らし合わせて検査します。
+
+- 1 テーブルを 1 つの YAML ファイルで説明し、SQL の隣に置きます。ガイドの Markdown をその横に置きます
+- 語彙は、人と AI がテーブルを正しく使うのに要る項目を持ちます。題と説明、ライセンス・出典・作成者、ほかのデータセットと結合できる識別子、ディメンションとメトリクスです
+- `tabledoc validate` を CI で実行すると、テーブルと合わない説明はテストと同じように失敗します
+- dbt のプロジェクトでは、説明・SQL・系譜を dbt から読みます。dbt に置き場の無いキーは、テーブルのファイルに書き足します
+
+## 仕組み
+
+```
+  Git の YAML と Markdown ───┐
+  dbt の manifest (任意) ────┴─▶ tabledoc validate ─▶ AI と人が読む Markdown
+                                                   └▶ DuckLake のカタログの _tabledoc のテーブル
+```
+
+- Markdown: `tabledoc export --markdown` が、データセットとテーブルごとにファイルを 1 つ書き出します。AI アシスタントに渡したり、データと一緒に公開したりします
+- DuckLake: `tabledoc load` が、説明をデータの隣のスキーマ `_tabledoc` のテーブルに書きます。説明はデータと一緒にバージョン管理されます (たとえば [FDL](https://fdl.queria.io/ja) で)。`tabledoc dump` はそのテーブルからファイルを書き戻します
+
+## しないこと
+
+- テーブルを集めるためにデータベースに接続しません。データベースの今の状態を写し続けることもしません。書き手が書いた説明を、書き手が対象にしたバージョンについて記述します
+- データセットをまたいだ検索、権限の管理、利用状況の記録はしません。説明を読むカタログやサービスが行います
+- 履歴を持ちません。ファイルは Git が、DuckLake のカタログはそのバージョンが持ちます
 
 ## インストール
 
 ```bash
-uv tool install tabledoc   # または pip install tabledoc
+uv tool install tabledoc   # または: pip install tabledoc
 ```
 
-## 使い方
-
-```
-tabledoc.yml                  データセット
-README.md                     データセットの概要
-sales/orders.tabledoc.yml     テーブル sales.orders
-sales/orders.md               そのガイド
-```
-
-```yaml
-# tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
-name: shop
-title: 店舗の売上
-language: ja
-licenses: [CC-BY-4.0]
-```
-
-```yaml
-# sales/orders.tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 注文
-description: 1 行が 1 件の注文です。
-primary_key: [order_id]
-columns:
-  - name: city_code
-    entity: city
-  - name: ordered_at
-    dimension: time
-    granularity: day
-metrics:
-  - name: revenue
-    agg: sum
-    expr: amount
-```
-
-```bash
-tabledoc init --ducklake work.sqlite   # カタログのテーブルと列からファイルのひな形を作る
-tabledoc validate            # 検査する
-tabledoc load --ducklake work.sqlite   # 検査して、カタログの _tabledoc スキーマに書く
-tabledoc dump --ducklake work.sqlite --out description/   # カタログからファイルを書き戻す
-tabledoc profile --ducklake lake.sqlite   # データを数えてプロファイルのテーブルに書く (fdl を使わないとき)
-tabledoc export --markdown ai-docs/   # テーブルごとの Markdown を書き出す
-```
-
-dbt のプロジェクトでは先に `dbt compile` を実行し、`dbt_project.yml` の隣に `tabledoc.yml` を書きます。
-
-## 仕様
-
-ファイル・検査・`tabledoc.read` が返す値は[仕様](/ja/spec)で定めています。JSON Schema は `https://tabledoc.queria.io/schemas/` で配っています。
+[はじめての説明](/ja/getting-started)で 1 つのテーブルを説明します。ファイル・検査・各コマンドが書き出すものは[仕様](/ja/spec)で定めています。JSON Schema は `https://tabledoc.queria.io/schemas/` で配っています。
