@@ -10,6 +10,7 @@ tabledoc is a convention for describing a dataset to people and AI: what each ta
 tabledoc checks the files and writes the description out for its readers:
 
 - Markdown, one file per table, for AI assistants and people ([Writing Markdown for AI](/spec/markdown))
+- A static site of the dataset: HTML for people, with Markdown and `llms.txt` for AI ([Writing a static site](/spec/site))
 - The tables of the schema `_tabledoc` in a DuckLake catalog, next to the data, so that the description is versioned with it ([The tables](/spec/ducklake))
 
 tabledoc does not connect to a database to collect what it describes, and it keeps no history: the files are kept in Git, and a DuckLake catalog versions its tables with the data (a DuckLake snapshot, an FDL version).
@@ -24,6 +25,7 @@ The `tabledoc` command is the reference implementation.
 - `tabledoc dump`: write the files of the description a catalog holds ([Writing the files from a catalog](/spec/ducklake/dump))
 - `tabledoc profile`: count the data of a DuckLake catalog into the profile tables ([Counting the data](/spec/ducklake/profile))
 - `tabledoc export --markdown`: check them and write them as Markdown, one file per table ([Writing Markdown for AI](/spec/markdown))
+- `tabledoc export --site`: check them and write a static site of the dataset, for people and AI ([Writing a static site](/spec/site))
 
 It exits with 1 when there are errors (with `--strict`, warnings too) and 2 when the files or the catalog cannot be read or written at all.
 

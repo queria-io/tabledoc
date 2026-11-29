@@ -10,6 +10,7 @@ tabledoc は、データセットを人と AI に向けて説明するための�
 tabledoc はファイルを検査し、読み手に向けて説明を書き出します。
 
 - テーブルごとの Markdown。AI アシスタントと人が読みます ([AI のために Markdown を書き出す](/ja/spec/markdown))
+- データセットの静的サイト。人は HTML を、AI は Markdown と `llms.txt` を読みます ([静的サイトを書き出す](/ja/spec/site))
 - DuckLake のカタログの、スキーマ `_tabledoc` のテーブル。データの隣に置き、データと一緒にバージョン管理します ([テーブル](/ja/spec/ducklake))
 
 tabledoc は、説明する対象を集めるためにデータベースに接続しません。履歴も持ちません。ファイルは Git で管理し、DuckLake のカタログはテーブルをデータと一緒にバージョン管理します (DuckLake のスナップショット、FDL のバージョン)。
@@ -24,6 +25,7 @@ tabledoc は、説明する対象を集めるためにデータベースに接�
 - `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](/ja/spec/ducklake/dump))
 - `tabledoc profile`: DuckLake のカタログのデータを数えて、プロファイルのテーブルに書きます ([データを数える](/ja/spec/ducklake/profile))
 - `tabledoc export --markdown`: 検査してから、テーブルごとに 1 つの Markdown として書き出します ([AI のために Markdown を書き出す](/ja/spec/markdown))
+- `tabledoc export --site`: 検査してから、人と AI が読むデータセットの静的サイトを書き出します ([静的サイトを書き出す](/ja/spec/site))
 
 エラーがあると終了コード 1 (`--strict` では警告も)、ファイルやカタログを読み書きできないときは 2 で終わります。
 
