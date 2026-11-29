@@ -56,6 +56,7 @@ metrics:
 ```
 
 ```bash
+tabledoc init --ducklake work.sqlite   # start the files from the catalog's tables and columns
 tabledoc validate            # check
 tabledoc load --ducklake work.sqlite   # check, then write it into the catalog's _tabledoc schema
 tabledoc dump --ducklake work.sqlite --out description/   # the files again, from the catalog

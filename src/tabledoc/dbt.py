@@ -103,6 +103,25 @@ def _primary_key(node: dict[str, Any]) -> list[str] | None:
     return None
 
 
+def makes_table(node: dict[str, Any]) -> bool:
+    """Whether ``node`` is an enabled model materialized as a table or view."""
+    config = node.get("config") or {}
+    return (
+        node.get("resource_type") == "model"
+        and config.get("enabled") is not False
+        and config.get("materialized") in MATERIALIZED
+    )
+
+
+def model_files(manifest: dict[str, Any]) -> dict[Key, str]:
+    """The file (SQL or Python) of each model that makes a table, by its (schema, alias) in lower case."""
+    return {
+        (str(node.get("schema", "")).lower(), str(node.get("alias") or node.get("name", "")).lower()): node["original_file_path"]
+        for node in (manifest.get("nodes") or {}).values()
+        if makes_table(node) and node.get("original_file_path")
+    }
+
+
 def _yml_path(root: Path, node: dict[str, Any]) -> Path:
     """The yml that describes the model, else its SQL file."""
     patch = node.get("patch_path")
@@ -115,13 +134,9 @@ def tables(manifest: dict[str, Any], root: Path, report: Report) -> list[Table]:
     metrics = _metrics(manifest)
     found = []
     for uid, node in sorted((manifest.get("nodes") or {}).items()):
-        config = node.get("config") or {}
-        if (
-            node.get("resource_type") != "model"
-            or config.get("enabled") is False
-            or config.get("materialized") not in MATERIALIZED
-        ):
+        if not makes_table(node):
             continue
+        config = node.get("config") or {}
         meta = _meta(node)
         if "docs" in meta:
             # The earlier name of `documents`, read as it (the older format).

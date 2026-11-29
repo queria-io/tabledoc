@@ -56,6 +56,7 @@ metrics:
 ```
 
 ```bash
+tabledoc init --ducklake work.sqlite   # カタログのテーブルと列からファイルのひな形を作る
 tabledoc validate            # 検査する
 tabledoc load --ducklake work.sqlite   # 検査して、カタログの _tabledoc スキーマに書く
 tabledoc dump --ducklake work.sqlite --out description/   # カタログからファイルを書き戻す

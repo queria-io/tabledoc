@@ -1,4 +1,4 @@
-"""tabledoc validate, load, dump, profile and export."""
+"""tabledoc init, validate, load, dump, profile and export."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .description import Options, read
 from .dump import Source, dump
+from .init import Start, init
 from .load import Target, load
 from .markdown import export
 from .profile import Target as Counted
@@ -28,6 +29,12 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tabledoc", description="Check a dataset's description.")
     p.add_argument("--version", action="version", version=_version())
     commands = p.add_subparsers(dest="command", required=True)
+    i = commands.add_parser("init", help="write the files to start from, with the tables and columns of a DuckLake catalog")
+    i.add_argument("--ducklake", default=None, help="the DuckLake catalog, such as fdl's working metadata (default: FDL_WORKING)")
+    i.add_argument("--root", type=Path, default=Path.cwd(), help="the folder of tabledoc.yml (default: here)")
+    i.add_argument("--manifest", type=Path, default=None, help="dbt's manifest.json (default: target/manifest.json)")
+    i.add_argument("--name", default=None, help="the dataset's name (default: the repository's)")
+    i.add_argument("--schema", default="_tabledoc", help="the schema of the description (default: _tabledoc)")
     v = commands.add_parser("validate", help="check the description")
     _common(v)
     w = commands.add_parser("load", help="check the description and write it into a DuckLake catalog")
@@ -77,6 +84,16 @@ def _catalog(given: str | None) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.command == "init":
+        try:
+            written = init(Start(_catalog(args.ducklake), args.root, args.manifest, args.name, args.schema))
+        except SpecError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        for path in written:
+            print(f"wrote {path}", file=sys.stderr)
+        print(f"wrote {len(written)} files in {args.root}", file=sys.stderr)
+        return 0
     if args.command == "dump":
         try:
             written = dump(Source(_catalog(args.ducklake), args.files, args.name, args.schema), args.out, force=args.force)
