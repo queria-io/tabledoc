@@ -1,6 +1,29 @@
 # CHANGELOG
 
 
+## v0.12.0 (2026-11-29)
+
+### Documentation
+
+- Specify tabledoc export --site, a static site for people and AI
+  ([#30](https://github.com/queria-io/tabledoc/pull/30),
+  [`ac86c29`](https://github.com/queria-io/tabledoc/commit/ac86c29237e8a517ba55f5a21aa15d5c2873a9e6))
+
+- Split the site into an introduction, getting started, guides and specification pages
+  ([#31](https://github.com/queria-io/tabledoc/pull/31),
+  [`e9c6c2e`](https://github.com/queria-io/tabledoc/commit/e9c6c2ec14dc345f8c0b259dcf2d8fc4b6fc2765))
+
+The specification is split by topic, and the _tabledoc tables are grouped by role under DuckLake
+  catalogs. The introduction states the problem tabledoc solves and what it does not do, with the
+  files at its center and the DuckLake tables as one of its outputs.
+
+### Features
+
+- Write a static site of the dataset with tabledoc export --site
+  ([#32](https://github.com/queria-io/tabledoc/pull/32),
+  [`efcec82`](https://github.com/queria-io/tabledoc/commit/efcec82d5f688a88b53acf73e5420d4d28cde359))
+
+
 ## v0.11.0 (2026-11-29)
 
 ### Documentation
