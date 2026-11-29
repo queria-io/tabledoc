@@ -31,10 +31,12 @@ from .source import (
     DEFAULT_SCHEMA,
     EXPORT_MARK,
     IGNORED_DIRS,
+    MODEL_SUFFIXES,
     TABLE_SUFFIX,
     Key,
     read_legacy_tables,
     read_table_files,
+    stem,
 )
 
 
@@ -71,7 +73,11 @@ def _models(start: Start) -> dict[Key, str] | None:
     path = start.manifest or start.root / DEFAULT_MANIFEST
     if not path.is_file():
         raise SpecError(f"{path} is not here; run dbt compile first, so init knows each model's file")
-    return dbt.model_files(json.loads(path.read_text(encoding="utf-8")))
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SpecError(f"cannot read {path}: {exc}") from exc
+    return dbt.model_files(manifest)
 
 
 def _described(root: Path, models: dict[Key, str] | None) -> set[Key]:
@@ -89,6 +95,19 @@ def table_path(key: Key, models: dict[Key, str] | None) -> str:
     if model:
         return Path(model).with_suffix(TABLE_SUFFIX).as_posix()
     return f"{name}{TABLE_SUFFIX}" if schema == DEFAULT_SCHEMA else f"{schema}/{name}{TABLE_SUFFIX}"
+
+
+def _misplaced(root: Path, key: Key, path: str, models: dict[Key, str] | None) -> bool:
+    """Whether the reader would not take the table file at ``path`` for ``key``: a name with `/` in it
+    puts the file at another table's place (or outside the root), and a model's file beside it makes it that model's."""
+    if (models or {}).get((key[0].lower(), key[1].lower())):
+        return False
+    folders = PurePosixPath(path).parts[:-1]
+    schema = DEFAULT_SCHEMA if not folders else folders[0] if len(folders) == 1 else None
+    if (schema, stem(Path(path))) != key:
+        return True
+    target = root / path
+    return models is not None and any(target.with_name(stem(target) + suffix).is_file() for suffix in MODEL_SUFFIXES)
 
 
 def _unread(root: Path, path: str) -> bool:
@@ -111,7 +130,13 @@ def _dataset(start: Start) -> dict[str, str]:
 def files(start: Start) -> dict[str, str]:
     """The text of each file init writes, by its path under the root: the ones not there yet.
 
-    Refused when two tables would get the same file, or a table's file would be where it is not read."""
+    Refused when two tables would get the same file, or a table's file would be where it is not read
+    or would be read as another table's."""
+    return _plan(start)[0]
+
+
+def _plan(start: Start) -> tuple[dict[str, str], dict[str, Key]]:
+    """(the files init writes, the files already there that do not describe the table they would be for)."""
     models = _models(start)
     described = _described(start.root, models)
     columns = {
@@ -126,6 +151,12 @@ def files(start: Start) -> dict[str, str]:
     shared = {path: keys for path, keys in by_path.items() if len(keys) > 1}
     if shared:
         raise SpecError("; ".join(f"{', '.join('.'.join(k) for k in keys)} would all be described in {path}" for path, keys in shared.items()))
+    misplaced = sorted(f"{'.'.join(key)} in {path}" for key, path in paths.items() if _misplaced(start.root, key, path, models))
+    if misplaced:
+        raise SpecError(
+            f"{', '.join(misplaced)} would be read as another table (a model's file is beside it, or the name has a / in it); "
+            "describe those tables by hand"
+        )
     unread = sorted(path for path in paths.values() if _unread(start.root, path))
     if unread:
         raise SpecError(f"{', '.join(unread)} would be in a folder tabledoc does not read; describe those tables by hand")
@@ -135,7 +166,8 @@ def files(start: Start) -> dict[str, str]:
     }
     if not any((start.root / f).is_file() for f in (DATASET_FILE, legacy.DATASET_FILE)):
         found = {DATASET_FILE: render(_dataset(start)), **found}
-    return {path: text for path, text in found.items() if not (start.root / path).exists()}
+    left = {path: key for key, path in paths.items() if (start.root / path).exists()}
+    return {path: text for path, text in found.items() if not (start.root / path).exists()}, left
 
 
 class Written(NamedTuple):
@@ -143,6 +175,8 @@ class Written(NamedTuple):
     files: list[str]
     #: Whether init added the table files to `.dbtignore`.
     dbtignore: bool
+    #: The files already there that do not describe the table they would be for, by path: left as they are.
+    left: dict[str, Key]
 
 
 def init(start: Start) -> Written:
@@ -151,7 +185,7 @@ def init(start: Start) -> Written:
         raise SpecError(f"{start.root} is not a folder; make it first")
     if ".fdl" in start.root.resolve().parts:
         raise SpecError(f"{start.root} is inside .fdl/, which only fdl writes; give a folder outside it")
-    written = files(start)
+    written, left = _plan(start)
     folders = model_folders(start.root)
     ignore = any(under_models(start.root / p, folders) for p in written) and not dbtignored(start.root)
     try:
@@ -163,7 +197,7 @@ def init(start: Start) -> Written:
             _add_line(start.root / DBTIGNORE, DBTIGNORED)
     except OSError as exc:
         raise SpecError(f"cannot write under {start.root}: {exc}") from exc
-    return Written(sorted(written), ignore)
+    return Written(sorted(written), ignore, dict(sorted(left.items())))
 
 
 def _add_line(path: Path, line: str) -> None:

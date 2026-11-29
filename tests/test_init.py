@@ -144,3 +144,43 @@ def test_init_needs_the_root(lake, tmp_path):
     catalog, _ = lake(LAKE)
     with pytest.raises(SpecError, match="not a folder"):
         init(Start(catalog, tmp_path / "missing", name="shop"))
+
+
+def test_init_refuses_a_file_read_as_another_table(lake, write):
+    catalog, _ = lake("CREATE SCHEMA lake.sales; CREATE TABLE lake.sales.orders AS SELECT 1 AS order_id")
+    model = {
+        "resource_type": "model",
+        "name": "orders",
+        "schema": "main",
+        "alias": "notes",
+        "package_name": "p",
+        "original_file_path": "sales/orders.sql",
+        "config": {"materialized": "table"},
+    }
+    root = write(
+        {
+            "dbt_project.yml": "name: p\n",
+            "sales/orders.sql": "select 1",
+            "target/manifest.json": json.dumps({"metadata": {"project_name": "p"}, "nodes": {"model.p.notes": model}}),
+        }
+    )
+    with pytest.raises(SpecError, match="sales.orders in sales/orders.tabledoc.yml would be read as another table"):
+        init(Start(catalog, root, name="shop"))
+    assert not (root / "sales/orders.tabledoc.yml").exists()
+
+
+def test_init_refuses_a_name_with_a_slash(lake, tmp_path):
+    catalog, _ = lake('CREATE TABLE lake.main."a/b" AS SELECT 1 AS x; CREATE TABLE lake.main."/escaped" AS SELECT 1 AS y')
+    with pytest.raises(SpecError, match="would be read as another table") as raised:
+        init(Start(catalog, tmp_path, name="shop"))
+    assert "main.a/b in a/b.tabledoc.yml" in str(raised.value) and "main./escaped in /escaped.tabledoc.yml" in str(raised.value)
+    assert not (tmp_path / "a").exists() and not (tmp_path / "tabledoc.yml").exists()
+
+
+def test_init_warns_of_a_file_there_for_another_table(lake, write, capsys):
+    catalog, _ = lake("CREATE SCHEMA lake.sales; CREATE TABLE lake.sales.orders AS SELECT 1 AS order_id")
+    root = write({"tabledoc.yml": DATASET + "name: shop\n", "sales/orders.tabledoc.yml": TABLE + "name: other\n"})
+    written = init(Start(catalog, root))
+    assert written.files == [] and written.left == {"sales/orders.tabledoc.yml": ("sales", "orders")}
+    assert main(["init", "--ducklake", catalog, "--root", str(root)]) == 0
+    assert "sales/orders.tabledoc.yml is already there and does not describe sales.orders" in capsys.readouterr().err

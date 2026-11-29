@@ -92,9 +92,12 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         for path in written.files:
             print(f"wrote {path}", file=sys.stderr)
+        for path, key in written.left.items():
+            print(f"warning: {path} is already there and does not describe {'.'.join(key)}; left as it is", file=sys.stderr)
         if written.dbtignore:
             print("added *.tabledoc.yml to .dbtignore", file=sys.stderr)
-        print(f"wrote {len(written.files)} files in {args.root}", file=sys.stderr)
+        count = len(written.files)
+        print(f"wrote {count} {'file' if count == 1 else 'files'} in {args.root}", file=sys.stderr)
         return 0
     if args.command == "dump":
         try:
