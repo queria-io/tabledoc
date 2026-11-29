@@ -1,6 +1,36 @@
 # CHANGELOG
 
 
+## v0.11.0 (2026-11-29)
+
+### Documentation
+
+- Match the docs to tabledoc 0.10 ([#28](https://github.com/queria-io/tabledoc/pull/28),
+  [`4d9075f`](https://github.com/queria-io/tabledoc/commit/4d9075f7e987e99116898b43b1d1611d0c5879e3))
+
+* fix: stop shipping the JSON Schema of tabledoc build, which no longer exists
+
+* docs: match the docs to tabledoc 0.10
+
+- Call entity columns identifiers, as the vocabulary does - Drop table from the keys that hold one
+  value: only the older front matter has it - Give tabledoc.Options a Path in the Python example, as
+  it needs one - dump --name falls back to the catalog's file name
+
+### Features
+
+- Add tabledoc init, which writes the files to start from with a catalog's tables and columns
+  ([#29](https://github.com/queria-io/tabledoc/pull/29),
+  [`9f0a5b5`](https://github.com/queria-io/tabledoc/commit/9f0a5b56c134deb56856079f33ca5af3ee6ff255))
+
+* feat: add tabledoc init, which writes the files to start from with a catalog's tables and columns
+
+* fix: refuse what init would write where it is not read, and leave the older format and dbt
+  packages alone
+
+* fix: refuse a table file that would be read as another table, and warn when a file in the way is
+  kept
+
+
 ## v0.10.0 (2026-11-26)
 
 ### Documentation
