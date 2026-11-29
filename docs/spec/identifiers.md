@@ -1,0 +1,77 @@
+---
+title: Identifiers
+sidebar:
+  label: Identifiers
+description: "The code systems tabledoc knows by name, for the entity of a column: their forms and how the forms relate."
+---
+
+A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
+
+- A column whose `entity` is one of these names links to its section here, on the table's page
+- Another name is allowed. `tabledoc validate` notes it as information (`unknown-entity`), since another dataset may use the same name for another code system
+- One code system can have values of more than one form, told apart by the number of digits. A longer form that starts with a shorter one holds that shorter code in its first digits: the first 5 digits of a 6-digit `city` code are its 5-digit code. To join columns of different forms, compare that many leading digits
+- Codes are text: keep the leading zeros (`01100`, not `1100`)
+
+## prefecture
+
+A prefecture of Japan. [Local government codes](https://www.soumu.go.jp/denshijiti/code.html).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 2 | | Prefecture code (JIS X 0401), `01` to `47` |
+| 5 | 2 | Standard area code of the prefecture: the prefecture code and `000` |
+| 6 | 2 | Local government code of the prefecture: the prefecture code, `000` and a check digit |
+
+## city
+
+A municipality of Japan: a city, town, village or ward. [Local government codes](https://www.soumu.go.jp/denshijiti/code.html).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 5 | | Standard area code: the prefecture code and three digits |
+| 6 | 5 | Local government code: the standard area code and a check digit |
+
+## town
+
+A town or district (machiaza) of Japan's [address base registry](https://www.digital.go.jp/policies/base_registry_address).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 7 | | Machiaza ID, unique within a municipality: it identifies a town together with the 6-digit local government code |
+
+## small_area
+
+A small area of Japan's population census. [e-Stat](https://www.e-stat.go.jp/gis).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 9 | 5 | Town or district: the 5-digit standard area code of the municipality and four digits |
+| 11 | 9 | Part of a town or district: the 9-digit code and two digits |
+
+## mesh
+
+A standard grid square of Japan (JIS X 0410). [Statistics Bureau of Japan](https://www.stat.go.jp/data/mesh/).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 4 | | First-level grid square, about 80 km |
+| 6 | 4 | Second-level grid square, about 10 km |
+| 8 | 6 | Third-level grid square, about 1 km |
+| 9 | 8 | Half grid square, about 500 m |
+| 10 | 9 | Quarter grid square, about 250 m |
+
+## postal_code
+
+A postal code of Japan. [Japan Post](https://www.post.japanpost.jp/zipcode/).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 7 | | Postal code without the hyphen |
+
+## corporate_number
+
+A corporate number of Japan. [National Tax Agency](https://www.houjin-bangou.nta.go.jp/).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 13 | | Corporate number |

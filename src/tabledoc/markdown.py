@@ -20,6 +20,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from . import entities as code_systems
 from . import languages
 from .description import README, Description
 from .report import SpecError
@@ -58,7 +59,8 @@ def _value(value: Any) -> str:
         if "start" in value or "end" in value:
             return f"{value.get('start') or ''} – {value.get('end') or ''}".strip()
         named = _link(value.get("title") or value.get("id"), value.get("url"))
-        roles = f" ({', '.join(value['roles'])})" if value.get("roles") else ""
+        kinds = value.get("roles") or ([value["format"]] if value.get("format") else [])
+        roles = f" ({', '.join(kinds)})" if kinds else ""
         return named + roles if named else json.dumps(value, ensure_ascii=False)
     return str(value)
 
@@ -78,6 +80,7 @@ FACTS = (
     ("licenses", "Licenses"),
     ("sources", "Sources"),
     ("contributors", "Contributors"),
+    ("distributions", "Distributions"),
     ("temporal_coverage", "Temporal coverage"),
     ("spatial_coverage", "Spatial coverage"),
     ("source_path", "Built from"),
@@ -120,9 +123,22 @@ def _summary(description: Any) -> str:
     return re.split(r"\n[ \t]*\n", str(description or "").strip())[0]
 
 
-def _semantics(column: dict[str, Any], joins: Sequence[str] = ()) -> str:
+#: Where the code systems tabledoc knows are defined, each under its name as the anchor.
+IDENTIFIERS = "https://tabledoc.queria.io/spec/identifiers"
+#: The languages the definitions are written in besides English, by the page's path.
+IDENTIFIERS_IN = {"ja": "https://tabledoc.queria.io/ja/spec/identifiers"}
+
+
+def _entity(name: str, language: str) -> str:
+    """A code system's name, linked to its definition when tabledoc knows it, in the
+    dataset's language when the definitions are written in it."""
+    page = IDENTIFIERS_IN.get(language.split("-")[0].lower(), IDENTIFIERS)
+    return f"[{name}]({page}#{name})" if name in code_systems.KNOWN else name
+
+
+def _semantics(column: dict[str, Any], joins: Sequence[str] = (), language: str = "") -> str:
     also = f" (joins {', '.join(joins)})" if joins else ""
-    entity = f"identifier: {column['entity']}{also}" if column.get("entity") else None
+    entity = f"identifier: {_entity(column['entity'], language)}{also}" if column.get("entity") else None
     dimension = f"dimension: {column['dimension']}" if column.get("dimension") else None
     grain = f"granularity: {column['granularity']}" if column.get("granularity") else None
     asset = "asset: a file of the row" if column.get("asset") else None
@@ -175,7 +191,7 @@ def _table(
 ) -> str:
     here = _path(table["schema"], table["name"])
     columns = [
-        [f"`{c['name']}`", c.get("title"), c.get("description"), _semantics(c, _joins(c, table, entities, here))]
+        [f"`{c['name']}`", c.get("title"), c.get("description"), _semantics(c, _joins(c, table, entities, here), str(d.dataset.get("language") or ""))]
         for c in table.get("columns") or []
     ]
     metrics = [[f"`{m['name']}`", m.get("agg"), f"`{m['expr']}`" if m.get("expr") else "", m.get("description")]

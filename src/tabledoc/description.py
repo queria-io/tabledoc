@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from . import dbt, files, git, languages, licenses, lineage, shape, source
+from . import dbt, entities, files, git, languages, licenses, lineage, shape, source
 from .report import Report
 
 README = "README.md"
@@ -195,6 +195,20 @@ def _check_dbtignore(root: Path, written: list[source.Table], report: Report) ->
         report.error("dbtignore", f"add {DBTIGNORED} to .dbtignore, or dbt parses the table files", root / DBTIGNORE)
 
 
+def _note_entities(shaped: list[dict[str, Any]], by_key: dict[Any, source.Table], report: Report) -> None:
+    """An `entity` tabledoc does not know: other datasets that name it may mean another code system."""
+    for t in shaped:
+        for c in t.get("columns") or []:
+            name = c.get("entity")
+            # A non-text entity is a schema error already reported.
+            if isinstance(name, str) and name not in entities.KNOWN:
+                report.info(
+                    "unknown-entity",
+                    f"{t['schema']}.{t['name']}.{c['name']}: entity {name} is not one tabledoc knows",
+                    by_key[(t["schema"], t["name"])].path,
+                )
+
+
 def _warn_metrics(tables: list[source.Table], report: Report) -> None:
     for table in tables:
         for metric in table.record.get("metrics") or []:
@@ -292,6 +306,7 @@ def read(options: Options, report: Report) -> Description:
     schema_list = [_place(s, s["name"], root, dataset.path, report, named) for s in _schemas(record, tables)]
     shaped = lineage.fill([_table(t) for t in tables], {**attached, **dataset.dependencies}, report)
     by_key = {t.key: t for t in tables}
+    _note_entities(shaped, by_key, report)
     placed_tables = [
         _place(
             {**t, **({"guide": g} if (g := by_key[(t["schema"], t["name"])].guide) else {})},
@@ -348,14 +363,18 @@ def _by_id(
     `{id, title, path}`, say) is a reference to it; two entries with the same id that
     differ in a key are an error. A license tabledoc knows by its id (CC-BY-4.0, JP-PDL-1.0)
     is tabledoc's entry; another license id nothing defines stays `{id}`; a source id nothing
-    defines is an error. Two contributors with the same
+    defines is an error. Two contributors, or two distributions, with the same
     id are an error.
     """
-    seen: set[str] = set()
-    for c in dataset.get("contributors") or []:
-        if isinstance(c, dict) and c.get("id") in seen:
-            report.error("defined-twice", f"contributor {c['id']} is written twice", paths[0])
-        seen.add(c.get("id") if isinstance(c, dict) else None)
+    for key, single in (("contributors", "contributor"), ("distributions", "distribution")):
+        seen: set[str] = set()
+        for c in dataset.get(key) or []:
+            # An entry that is not an object, or has no id, is a schema error already reported.
+            if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+                continue
+            if c["id"] in seen:
+                report.error("defined-twice", f"{single} {c['id']} is written twice", paths[0])
+            seen.add(c["id"])
     records = [dataset, *tables]
     for key, single in (("licenses", "license"), ("sources", "source")):
         defined: dict[str, dict[str, Any]] = {}

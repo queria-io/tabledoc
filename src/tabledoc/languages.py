@@ -17,9 +17,9 @@ SCHEMA = ("title", "title_reading", "description", "topics", "synonyms")
 TABLE = ("title", "title_reading", "description", "topics", "synonyms")
 COLUMN = ("title", "title_reading", "description", "topics", "synonyms")
 METRIC = ("description",)
-#: Keys of an entry of `licenses`, `sources` and `contributors`.
+#: Keys of an entry of `licenses`, `sources`, `contributors` and `distributions`.
 ENTRY = ("title", "url")
-LISTS = ("licenses", "sources", "contributors")
+LISTS = ("licenses", "sources", "contributors", "distributions")
 
 
 def _present(value: Any) -> bool:

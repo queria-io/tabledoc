@@ -28,7 +28,8 @@ def loaded(write, lake, tmp_path):
             + "name: shop\ntitle: Shop\ndescription: |-\n  Two\n  lines\nlicenses: [CC-BY-4.0, {id: own, commercial_use: false}]\nissued: 2026-10-30\n"
             + "schemas: [{name: sales, title: Sales}]\ndocuments: [docs/method.md]\n"
             + "topics: [trade]\ntitle_reading: ショップ\nimage: docs/chart.png\nspatial_coverage: [JP]\n"
-            + "sources: [{id: site, title: Site}]\ncontributors: [{id: me, title: Me, roles: [publisher]}]\n",
+            + "sources: [{id: site, title: Site}]\ncontributors: [{id: me, title: Me, roles: [publisher]}]\n"
+            + "distributions: [{id: csv, url: https://example.com/a.csv, format: text/csv}]\n",
             "src/README.md": "Overview. ![chart](docs/chart.png)\n",
             "src/docs/method.md": "Method. [back](../README.md)\n",
             "src/docs/chart.png": b"PNG",
@@ -79,6 +80,7 @@ def test_dump_writes_what_loads_to_the_same_tables(loaded, tmp_path):
         "sources:\n- id: site\n  title: Site\n"
         "spatial_coverage:\n- JP\n"
         "contributors:\n- id: me\n  title: Me\n  roles:\n  - publisher\n"
+        "distributions:\n- id: csv\n  url: https://example.com/a.csv\n  format: text/csv\n"
         "image: docs/chart.png\n"
         "schemas:\n- name: sales\n  title: Sales\n"
         "documents:\n- method.md\n"

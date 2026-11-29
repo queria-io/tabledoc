@@ -43,7 +43,7 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 
 ## 権利と出典
 
-ライセンス・出典・作成者と、それぞれが当たるテーブルです。
+ライセンス・出典・作成者・配布ファイルと、それぞれが当たるテーブルです。
 
 | テーブル | 主キー | ほかの列 |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 | `table_sources` | `schema_name`・`table_name`・`source_id` | `position` |
 | `contributors` | `id` | `title`・`url`・`position` |
 | `contributor_roles` | `contributor_id`・`role` | |
+| `distributions` | `id` | `title`・`url`・`format`・`position` |
 
 ## 範囲・系譜・ファイル
 

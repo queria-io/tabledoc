@@ -3,20 +3,21 @@ title: tabledoc
 sidebar:
   label: Introduction
   order: 1
-description: A format for describing a dataset's tables in YAML and Markdown, kept in Git with the code, and a tool that checks it and writes it out for people and AI.
+description: A format for describing data you publish or share, in YAML and Markdown kept in Git with the code, and a tool that checks it and writes it out for the people and AI that receive the data.
 ---
 
-tabledoc is a format for describing a dataset's tables, and a command that checks the description and writes it out for the people and AI that read the data. The author writes the description in YAML and Markdown files, keeps them in Git next to the code that builds the data, and reviews changes to them like changes to the code.
+tabledoc is a format for describing the tables of a dataset that is published or shared, and a command that checks the description and writes it out for the people and AI that receive the data. The publisher writes the description in YAML and Markdown files, keeps them in Git next to the code that builds the data, and reviews changes to them like changes to the code.
 
 ## The problem it solves
 
-A table's columns, types and row counts can be read from the database. What the table means cannot: what one row is, what each code stands for, which columns join with other data, under which license it can be used, where it came from, and what to watch out for. That knowledge is written in a wiki, a spreadsheet or a catalog's web page, apart from the code that builds the table, and it drifts from the data as the code changes.
+Data handed to someone else arrives without what its publisher knows. A table's columns, types and row counts can be read from the data. What the table means cannot: what one row is, what each code stands for, which columns join with other data, under which license it can be used, where it came from, and what to watch out for. Publishers write that in a PDF, a spreadsheet or a portal's web page, apart from the code that builds the data. It drifts from the data as the code changes, and an AI assistant given the data cannot read it.
 
-tabledoc keeps the description next to the code, in a fixed vocabulary, and checks it against the build:
+tabledoc keeps the description next to the code, in a fixed vocabulary, checks it against the build, and publishes it with the data:
 
 - One table is described in one YAML file, next to its SQL, with a Markdown guide beside it
-- The vocabulary covers what people and AI need to use a table correctly: titles and descriptions, licenses, sources and contributors, identifiers that join with other datasets, dimensions and metrics
+- The vocabulary covers what a reader needs to use the data correctly: titles and descriptions, licenses, sources and contributors, the period and area the data covers, how often it is updated, identifiers that join with other datasets, dimensions and metrics
 - `tabledoc validate` checks the files in CI, so a description that does not match the tables fails like a test
+- `tabledoc export --site` writes a static site of the description: pages and search for people, Markdown and `llms.txt` for AI, and the dataset as schema.org structured data for search engines
 - In a dbt project, descriptions, SQL and lineage come from dbt, and the keys dbt has no place for are added in the table files
 
 ## How it works
@@ -35,6 +36,7 @@ tabledoc keeps the description next to the code, in a fixed vocabulary, and chec
 
 - It does not connect to a database to collect tables or keep a live copy of their state. It describes what the author writes, at the version the author writes it for
 - It does not search across datasets, manage access or track usage. Those belong to the catalog or service that reads the description
+- It does not host the data. The publisher puts the data where readers can get it, and the description says where it came from and under which license
 - It keeps no history. Git keeps the files, and a DuckLake catalog keeps its versions
 
 ## Install

@@ -47,6 +47,11 @@ contributors:
     title: Bank of Japan
     url: https://www.boj.or.jp/
     roles: [rightsHolder]
+distributions:
+  - id: csv
+    title: All series as CSV
+    url: https://example.com/boj/series.csv
+    format: text/csv
 spatial_coverage: [JP]
 image: docs/cover.png
 schemas:
@@ -62,7 +67,7 @@ documents:
 | `name` | yes | The dataset's name: `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
 | `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, `language`, `issued`, `update_frequency` | | `title_reading` is how the title is read (its kana in Japanese, say); `synonyms` are other names people search for it by; `homepage` is the dataset's web page, other than its repository (left out when it has none); `language` is a BCP 47 tag, the language of the text written without one ([languages](/spec/files#languages)); `issued` is `YYYY-MM-DD`; `update_frequency` is `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` or `irregular` |
 | `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. `tabledoc load` takes Git's `origin` when it is left out |
-| `licenses`, `sources`, `contributors`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
+| `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
 | `image` | | The path of an image that stands for the dataset. It is sent with the documents and keeps its path under the root |
 | `schemas` | | `name`, `title`, `title_reading`, `description`, `topics`, `synonyms`, `documents` (the schema's documents) |
 | `documents` | | Paths of the dataset's documents |
@@ -138,6 +143,7 @@ sources:
 - A license that has an SPDX identifier takes it as its `id`. tabledoc knows the title, URL and terms of the licenses in [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json): some SPDX licenses and terms of use that have no SPDX identifier, such as `JP-PDL-1.0`. A license with one of those `id`s is written by its `id` alone, and tabledoc fills in the rest; where other keys are written, tabledoc's win and it warns
 - A license whose `id` is written alone, defined nowhere and unknown to tabledoc is that `id` alone. A source whose `id` is defined nowhere is an error
 - A license is `{id, url, title, commercial_use, share_alike, attribution_required}`, a source `{id, title, url}`, and a contributor `{id, title, url, roles}`. Contributors are the dataset's only
+- `distributions` are the files the dataset is published as, for people to download: `{id, title, url, format}`, with `id` and `url` required. `format` is a media type (`text/csv`) or a name (`Parquet`). Distributions are the dataset's only, and two with the same `id` are an error
 
 ## Languages
 
@@ -157,9 +163,9 @@ columns:
     description: databases の db と同じ
 ```
 
-- Any of tabledoc's keys whose value is text, or a list of text, takes either form: `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, and the `title` and `url` of licenses, sources and contributors, say. A list becomes a map from a tag to a list
-- Values that point at something, or come from a fixed set, hold one value: `name`, `repository`, `primary_key`, `entity`, `language`, `$schema`, `issued`, `update_frequency`, `dimension`, `granularity`, `agg`, `expr`, `sql`, `depends_on`, `id`, `roles`, `hidden`, `image`, `spatial_coverage`, `temporal_coverage`, and the paths in `documents`. Written in other languages, they would no longer point at the same table, column or file
-- The tables hold the text of `title`, `title_reading`, `description`, `topics` and `synonyms` in every language. Of the other text (`homepage`, licenses, sources, contributors and a metric's `description`) they hold the one in `language`, and tabledoc warns when it is written in more
+- Any of tabledoc's keys whose value is text, or a list of text, takes either form: `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, and the `title` and `url` of licenses, sources, contributors and distributions, say. A list becomes a map from a tag to a list
+- Values that point at something, or come from a fixed set, hold one value: `name`, `repository`, `primary_key`, `entity`, `language`, `$schema`, `issued`, `update_frequency`, `dimension`, `granularity`, `agg`, `expr`, `sql`, `depends_on`, `id`, `roles`, `format`, `hidden`, `image`, `spatial_coverage`, `temporal_coverage`, and the paths in `documents`. Written in other languages, they would no longer point at the same table, column or file
+- The tables hold the text of `title`, `title_reading`, `description`, `topics` and `synonyms` in every language. Of the other text (`homepage`, licenses, sources, contributors, distributions and a metric's `description`) they hold the one in `language`, and tabledoc warns when it is written in more
 - Keys under `annotations:` are the reader's own
 - A tag is checked as BCP 47. A map with no text is an error
 - In a dbt project's yml, `description` is the text alone, in `language`. dbt does not take a map there

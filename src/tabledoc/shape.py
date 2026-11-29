@@ -26,6 +26,7 @@ DATASET_KEYS = (
     "licenses",
     "sources",
     "contributors",
+    "distributions",
     "temporal_coverage",
     "spatial_coverage",
     "image",

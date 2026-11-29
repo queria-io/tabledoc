@@ -13,6 +13,7 @@ a part that does not apply is `''`, so the dataset's rows have all three `''`.
     topics, synonyms    one row per word and language
     licenses, sources   by id; table_licenses and table_sources say which apply where
     contributors        by id, with contributor_roles
+    distributions       by id: where the data is published as files
     table_areas         spatial coverage
     table_dependencies  the tables each table's SQL reads
     files               the documents and what they link to
@@ -72,6 +73,7 @@ TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
     "table_sources": ({**_ON, "source_id": _V, "position": "INTEGER"}, (*_ON, "source_id")),
     "contributors": ({"id": _V, "title": _V, "url": _V, "position": "INTEGER"}, ("id",)),
     "contributor_roles": ({"contributor_id": _V, "role": _V}, ("contributor_id", "role")),
+    "distributions": ({"id": _V, "title": _V, "url": _V, "format": _V, "position": "INTEGER"}, ("id",)),
     "table_areas": ({**_ON, "area": _V, "position": "INTEGER"}, (*_ON, "area")),
     "table_dependencies": ({**_ON, "depends_on": _V}, (*_ON, "depends_on")),
     "files": ({"path": _V, "sha256": _V, "bytes": "BIGINT", "media_type": _V}, ("path",)),
@@ -351,6 +353,10 @@ def rows(
     ]
     found["contributor_roles"] = [
         {"contributor_id": c["id"], "role": r} for c in contributors for r in dict.fromkeys(c.get("roles") or [])
+    ]
+    found["distributions"] = [
+        {"id": d["id"], **_entry(d, ("title", "url", "format"), language), "position": i}
+        for i, d in enumerate(dataset.get("distributions") or [])
     ]
     found["files"] = [f.entry() for f in description.files]
     return found

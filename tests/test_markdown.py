@@ -21,6 +21,7 @@ FILES = {
     + "  - {name: shop, description: 'a | b', entity: shop_id}\n"
     + "  - {name: day, dimension: time, granularity: day}\n"
     + "  - {name: receipt, asset: true}\n"
+    + "  - {name: area, entity: small_area}\n"
     + "metrics: [{name: total, agg: sum, expr: amount}]\n",
     "sales/orders.md": "How to read it. ![chart](../docs/chart.png)\n",
     "sales/daily.tabledoc.yml": TABLE + "title: Daily\nsql: select day, count(*) from sales.orders group by day\n",
@@ -62,6 +63,8 @@ def test_table_has_columns_semantics_lineage_and_its_guide(write):
     assert "| `shop` |  | a \\| b | identifier: shop_id |" in orders
     assert "| `day` |  |  | dimension: time; granularity: day |" in orders
     assert "| `receipt` |  |  | asset: a file of the row |" in orders
+    # A code system tabledoc knows links to its definition.
+    assert "| `area` |  |  | identifier: [small_area](https://tabledoc.queria.io/spec/identifiers#small_area) |" in orders
     assert "| `total` | sum | `amount` |  |" in orders
     assert "## Read by\n\n- [`sales.daily`](../daily/README.md)\n" in orders
     # The guide's link was rewritten for its path in the dataset, so it still reaches the image.
@@ -108,3 +111,12 @@ def test_links_with_spaces_and_the_repository(write):
     readme = render(d)["README.md"].decode()
     assert "- Repository: https://example.com/repo\n" in readme
     assert "- [Data dictionary.md](<Data dictionary.md>)\n" in readme
+
+
+def test_an_identifier_links_to_its_definition_in_the_dataset_language(write):
+    files = dict(FILES)
+    files["tabledoc.yml"] = FILES["tabledoc.yml"].replace("language: en", "language: ja")
+    report = Report()
+    d = read(Options(write(files), with_source=False), report)
+    orders = render(d)["sales/orders/README.md"].decode()
+    assert "[small_area](https://tabledoc.queria.io/ja/spec/identifiers#small_area)" in orders
