@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v0.13.0 (2026-11-29)
+
+### Features
+
+- Describe published datasets: schema.org Dataset, identifiers and distributions
+  ([#33](https://github.com/queria-io/tabledoc/pull/33),
+  [`7122851`](https://github.com/queria-io/tabledoc/commit/7122851ba504cd500368bc51704b03ed7304d281))
+
+
 ## v0.12.0 (2026-11-29)
 
 ### Documentation
