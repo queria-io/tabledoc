@@ -126,7 +126,14 @@ q.addEventListener("input",async()=>{
 
 
 def _document(
-    lang: str, title: str, description: str, here: str, dataset: str, trail: list[tuple[str, str]], body: str
+    lang: str,
+    title: str,
+    description: str,
+    here: str,
+    dataset: str,
+    trail: list[tuple[str, str]],
+    body: str,
+    data: dict[str, Any] | None = None,
 ) -> str:
     page = _page_of(here)
     root = "../" * page.count("/")
@@ -140,7 +147,9 @@ def _document(
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{e(title)}</title>\n"
         + (f'<meta name="description" content="{e(description)}">\n' if description else "")
-        + f'<link rel="alternate" type="text/markdown" href="{e(md)}">\n<style>{STYLE}</style>\n</head>\n<body>\n'
+        + f'<link rel="alternate" type="text/markdown" href="{e(md)}">\n'
+        + (f'<script type="application/ld+json">{_json_ld(data)}</script>\n' if data else "")
+        + f"<style>{STYLE}</style>\n</head>\n<body>\n"
         f'<header><a class="home" href="{root}index.html">{e(dataset)}</a>'
         f'<input type="search" id="q" placeholder="Search" aria-label="Search" data-root="{root}">'
         '<ol id="results"></ol></header>\n'
@@ -148,6 +157,53 @@ def _document(
         f'<footer><a href="{e(md)}">Markdown</a> · <a href="{root}{LLMS}">{LLMS}</a></footer>\n'
         f"<script>{SCRIPT}</script>\n</body>\n</html>\n"
     )
+
+
+def _json_ld(data: dict[str, Any]) -> str:
+    # "</" would end the script element early.
+    return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
+
+
+def _work(kind: str, entry: dict[str, Any]) -> dict[str, Any]:
+    named = {"name": entry.get("title") or entry["id"], "url": entry.get("url")}
+    return {"@type": kind, **{k: v for k, v in named.items() if v}}
+
+
+def _period(coverage: dict[str, Any]) -> str | None:
+    start, end = coverage.get("start"), coverage.get("end")
+    if start is None and end is None:
+        return None
+    return f"{'..' if start is None else start}/{'..' if end is None else end}"
+
+
+#: A contributor's first role among these decides the schema.org property; others are `contributor`.
+ROLES = {"creator": "creator", "publisher": "publisher"}
+
+
+def dataset_ld(record: dict[str, Any]) -> dict[str, Any]:
+    """The dataset as schema.org `Dataset`, from its record in one language."""
+    people: dict[str, list[dict[str, Any]]] = {}
+    for c in record.get("contributors") or []:
+        role = next((ROLES[r] for r in c.get("roles") or [] if r in ROLES), "contributor")
+        people.setdefault(role, []).append(_work("Organization", c))
+    coverage = record.get("temporal_coverage")
+    fields: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": _title(record, record["name"]),
+        "alternateName": record.get("synonyms"),
+        "description": record.get("description"),
+        "keywords": record.get("topics"),
+        "inLanguage": record.get("language"),
+        "url": record.get("homepage"),
+        "license": [_work("CreativeWork", x) for x in record.get("licenses") or []],
+        "isBasedOn": [_work("CreativeWork", x) for x in record.get("sources") or []],
+        **people,
+        "datePublished": record.get("issued"),
+        "temporalCoverage": _period(coverage) if coverage else None,
+        "spatialCoverage": record.get("spatial_coverage"),
+    }
+    return {k: v for k, v in fields.items() if v}
 
 
 def _title(record: dict[str, Any], name: str) -> str:
@@ -256,7 +312,8 @@ def render(d: Description) -> dict[str, bytes]:
         full = title if path == README else f"{title} – {dataset}"
         is_table = posixpath.basename(path) == README and posixpath.dirname(path) in tables
         body = _html(files[path].decode("utf-8"), path, pages_set, table=is_table)
-        site[_page_of(path)] = _document(lang, full, description, path, dataset, trail, body).encode("utf-8")
+        data = dataset_ld(flat.dataset) if path == README else None
+        site[_page_of(path)] = _document(lang, full, description, path, dataset, trail, body, data).encode("utf-8")
     docs = [p for p in pages if posixpath.basename(p) != README]
     site[LLMS] = _llms(flat).encode("utf-8")
     site[SEARCH] = (json.dumps(_search(flat, list(schemas.values()), docs), ensure_ascii=False, indent=1) + "\n").encode("utf-8")

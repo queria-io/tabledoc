@@ -16,7 +16,7 @@ tabledoc export --site site/
 | ファイル | 内容 |
 | --- | --- |
 | `export --markdown` のすべてのファイル | 同じパスに同じファイル: `README.md`、`<schema>/README.md`、`<schema>/<table>/README.md` と `files` のほかのファイル |
-| `index.html` | データセットのページ。`README.md` と同じ内容 |
+| `index.html` | データセットのページ。`README.md` と同じ内容と、構造化データとしてのデータセット（[構造化データ](#構造化データ)） |
 | `<schema>/index.html` | スキーマのページ。`<schema>/README.md` と同じ内容 |
 | `<schema>/<table>/index.html` | テーブルのページ。`<schema>/<table>/README.md` と同じ内容 |
 | `<path>.html` | ほかの Markdown の文書ごとのページ (`methodology.md` には `methodology.html`) |
@@ -37,6 +37,25 @@ tabledoc export --site site/
 ## llms.txt
 
 [llms.txt](https://llmstxt.org/) の形のサイトの索引です。データセットの名前を `#` に、説明の最初の段落を引用に書き、ライセンスと出典を続けます。その後に `## Tables` として各テーブルの Markdown へのリンクと説明の最初の段落を、`## Documents` として文書を並べます。リンクはサイトからの相対パスです。
+
+## 構造化データ
+
+`index.html` は、データセットを schema.org の [`Dataset`](https://schema.org/Dataset) として JSON-LD（`<script type="application/ld+json">`）で持ちます。Google データセット検索など、これを読む検索エンジンがデータセットを一覧に載せられます。文はデータセットの `language` で書き、値の無いキーは書きません。
+
+| schema.org | 元のキー |
+| --- | --- |
+| `name` | `title`。無ければ `name` |
+| `alternateName` | `synonyms` |
+| `description` | `description` |
+| `keywords` | `topics` |
+| `inLanguage` | `language` |
+| `url` | `homepage` |
+| `license` | ライセンスごとに `CreativeWork`。`title`（無ければ `id`）と `url` |
+| `isBasedOn` | 出典ごとに同じ形の `CreativeWork` |
+| `creator`・`publisher`・`contributor` | 作成者ごとに `title` と `url` を持つ `Organization`。`roles` にその役割があれば（最初に書いたもの）`creator` か `publisher` に、無ければ `contributor` に入れる |
+| `datePublished` | `issued` |
+| `temporalCoverage` | `temporal_coverage` を `<start>/<end>` で。終わりが開いていれば `..` |
+| `spatialCoverage` | `spatial_coverage` |
 
 ## 検索
 

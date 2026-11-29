@@ -16,7 +16,7 @@ The site is made from the files alone. It connects to no database and runs no SQ
 | File | Content |
 | --- | --- |
 | Every file of `export --markdown` | The same files at the same paths: `README.md`, `<schema>/README.md`, `<schema>/<table>/README.md`, and the other files of `files` |
-| `index.html` | The dataset's page: the content of `README.md` |
+| `index.html` | The dataset's page: the content of `README.md`, and the dataset as structured data ([Structured data](#structured-data)) |
 | `<schema>/index.html` | A schema's page: the content of `<schema>/README.md` |
 | `<schema>/<table>/index.html` | A table's page: the content of `<schema>/<table>/README.md` |
 | `<path>.html` | A page for each other Markdown document (`methodology.html` for `methodology.md`) |
@@ -37,6 +37,25 @@ The site is made from the files alone. It connects to no database and runs no SQ
 ## llms.txt
 
 The site's index in the form of [llms.txt](https://llmstxt.org/): the dataset's title as `#`, the first paragraph of its description as a quote, its licenses and sources, then a `## Tables` list with a link to each table's Markdown and the first paragraph of its description, and a `## Documents` list of its documents. Links are relative to the site.
+
+## Structured data
+
+`index.html` holds the dataset as a schema.org [`Dataset`](https://schema.org/Dataset) in JSON-LD (`<script type="application/ld+json">`), so that search engines that read it, such as Google Dataset Search, can list the dataset. Text is in the dataset's `language`, and a key with no value is left out.
+
+| schema.org | From |
+| --- | --- |
+| `name` | `title`, or `name` without one |
+| `alternateName` | `synonyms` |
+| `description` | `description` |
+| `keywords` | `topics` |
+| `inLanguage` | `language` |
+| `url` | `homepage` |
+| `license` | each license as a `CreativeWork`: its `title` (its `id` without one) and `url` |
+| `isBasedOn` | each source as a `CreativeWork`, in the same way |
+| `creator`, `publisher`, `contributor` | each contributor as an `Organization` with its `title` and `url`: under `creator` or `publisher` when its `roles` has that role (the first one written), under `contributor` otherwise |
+| `datePublished` | `issued` |
+| `temporalCoverage` | `temporal_coverage` as `<start>/<end>`, with `..` for an open end |
+| `spatialCoverage` | `spatial_coverage` |
 
 ## Search
 

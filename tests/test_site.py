@@ -144,3 +144,32 @@ def test_a_schema_without_a_record_has_its_name_as_title_and_is_found(write):
 def test_only_a_table_page_folds_its_sql(write):
     files = {**FILES, "docs/method.md": "# Method\n\n## SQL\n\n```sql\nselect 2\n```\n"}
     assert "<details>" not in site(write, files)["method.html"]
+
+
+def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
+    files = dict(FILES)
+    files["tabledoc.yml"] = (
+        DATASET
+        + "name: shop\ntitle: Shop\ndescription: Sales of a shop. </script>\nlanguage: en\ntopics: [retail]\n"
+        + "issued: 2026-01-01\ntemporal_coverage: {start: 2020}\nspatial_coverage: [JP]\n"
+        + "licenses: [CC-BY-4.0]\nsources: [{id: pos, title: POS, url: https://example.com/pos}]\n"
+        + "contributors: [{id: shop, title: The shop, roles: [publisher]}, {id: me, title: Me}]\n"
+        + "schemas: [{name: sales, title: Sales}]\ndocuments: [docs/method.md]\n"
+    )
+    pages = site(write, files)
+    index = pages["index.html"]
+    start = index.index('<script type="application/ld+json">') + len('<script type="application/ld+json">')
+    raw = index[start : index.index("</script>", start)]
+    assert "</script> " not in raw
+    ld = json.loads(raw.replace("<\\/", "</"))
+    assert ld["@type"] == "Dataset"
+    assert ld["name"] == "Shop"
+    assert ld["description"] == "Sales of a shop. </script>"
+    assert ld["keywords"] == ["retail"]
+    assert ld["license"][0]["url"].startswith("https://creativecommons.org/")
+    assert ld["isBasedOn"] == [{"@type": "CreativeWork", "name": "POS", "url": "https://example.com/pos"}]
+    assert ld["publisher"] == [{"@type": "Organization", "name": "The shop"}]
+    assert ld["contributor"] == [{"@type": "Organization", "name": "Me"}]
+    assert ld["temporalCoverage"] == "2020/.."
+    assert ld["spatialCoverage"] == ["JP"]
+    assert "application/ld+json" not in pages["sales/orders/index.html"]
