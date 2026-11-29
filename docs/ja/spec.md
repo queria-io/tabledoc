@@ -13,7 +13,7 @@ tabledoc は、データセットを人に向けて説明するための規約�
 
 プログラムはどちらの形も読めて、2 つは同じ説明を持ちます。テーブルの列は文字列・真偽値・整数だけなので、SQL のスキーマを持つデータベースならどこにでも置けます。たとえば DuckLake・Iceberg・PostgreSQL・BigQuery です。tabledoc は履歴を持ちません。テーブルを置いたカタログがデータと一緒にバージョン管理します (DuckLake のスナップショット、FDL のバージョン)。カタログにその仕組みが無いときは、ファイルを Git で管理します。
 
-`tabledoc` コマンドは参照実装です。書き手が書き始めるファイルを作り (`tabledoc init`)、ファイルを検査し、DuckLake のカタログのテーブルに書き (`tabledoc load`)、テーブルからファイルを書き戻し (`tabledoc dump`)、AI アシスタントや人が読む Markdown を書き出します (`tabledoc export --markdown`)。
+`tabledoc` コマンドは参照実装です。書き手が書き始めるファイルを作り (`tabledoc init`)、ファイルを検査し、DuckLake のカタログのテーブルに書き (`tabledoc load`)、テーブルからファイルを書き戻し (`tabledoc dump`)、AI アシスタントや人が読む Markdown を書き出し (`tabledoc export --markdown`)、データセットの静的サイトを書き出します (`tabledoc export --site`)。
 
 ## コマンド
 
@@ -23,6 +23,7 @@ tabledoc は、データセットを人に向けて説明するための規約�
 - `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](#カタログからファイルを書く))
 - `tabledoc profile`: DuckLake のカタログのデータを数えて、プロファイルのテーブルに書きます ([データを数える](#データを数える))
 - `tabledoc export --markdown`: 検査してから、テーブルごとに 1 つの Markdown として書き出します ([AI のために Markdown を書き出す](#ai-のために-markdown-を書き出す))
+- `tabledoc export --site`: 検査してから、人と AI が読むデータセットの静的サイトを書き出します ([静的サイトを書き出す](#静的サイトを書き出す))
 
 エラーがあると終了コード 1 (`--strict` では警告も)、ファイルやカタログを読み書きできないときは 2 で終わります。
 
@@ -440,7 +441,7 @@ tabledoc export --markdown ai-docs/
 | --- | --- |
 | `README.md` | データセットの名前、説明、ライセンス、出典など `tabledoc.yml` のキー。スキーマとテーブルの一覧 (それぞれへのリンクと、説明の最初の段落)。文書の一覧。最後にデータセットの概要 (`README.md`) |
 | `<schema>/README.md` | スキーマの名前と説明、テーブルと文書の一覧。最後にスキーマのガイド |
-| `<schema>/<table>/README.md` | テーブルの名前、説明、主キー、ライセンス、出典、`materialized`。列 (名前、説明、semantic、`asset`) とメトリクスの表。そのテーブルが読むテーブルと、そのテーブルを読むテーブル (データセットの中のテーブルはリンク)。SQL。文書の一覧。最後にテーブルのガイド |
+| `<schema>/<table>/README.md` | テーブルの名前、説明、主キー、ライセンス、出典、`materialized`。列 (名前、説明、semantic、`asset`) とメトリクスの表。`entity` のある列ごとに、同じ `entity` を持つデータセットの中のほかのテーブル。そのテーブルが読むテーブルと、そのテーブルを読むテーブル (データセットの中のテーブルはリンク)。SQL。文書の一覧。最後にテーブルのガイド |
 
 - ファイルは [データセットの中のパス](#データセットの中のパス) に書きます。`files` のほかのファイル (文書、画像) もそれぞれのパスに書くので、ガイドの中のリンクはそのまま使えます
 - ガイドは区切り線 (`---`) の後に、書かれたとおりに置きます。見出しのレベルは変えません
@@ -450,6 +451,56 @@ tabledoc export --markdown ai-docs/
 - フォルダに同じパスのファイルがあると、`--force` を付けない限り何も書きません。前の書き出しにあって今回書かないファイルは、フォルダに残ります
 - フォルダには `.tabledoc-export` というファイルも書きます。tabledoc はこのファイルがあるフォルダの中のファイルを読まないので、書き出すフォルダをルートの中に置けます
 - エラーがあると (`--strict` では警告も) 何も書きません
+
+## 静的サイトを書き出す
+
+`tabledoc export --site <フォルダ>` は、`validate` と同じく説明を検査してから、データセットの静的サイトを書き出します。[Markdown](#ai-のために-markdown-を書き出す) のページごとに HTML のページを 1 つ書き、隣に Markdown を置きます。ほかに `llms.txt` と検索の索引を書きます。人は HTML を、AI アシスタントは Markdown を読み、どちらも `index.html` か `llms.txt` からページをたどれます。フォルダはそのまま公開できます (GitHub Pages など)。
+
+```bash
+tabledoc export --site site/
+```
+
+サイトはファイルだけから作ります。データベースに接続せず、データに SQL を実行しません。サイトを書き直すまでページは変わりません。型・NULL の可否・行数は説明に含まれないので、ページにも書きません。
+
+| ファイル | 内容 |
+| --- | --- |
+| `export --markdown` のすべてのファイル | 同じパスに同じファイル: `README.md`、`<schema>/README.md`、`<schema>/<table>/README.md` と `files` のほかのファイル |
+| `index.html` | データセットのページ。`README.md` と同じ内容 |
+| `<schema>/index.html` | スキーマのページ。`<schema>/README.md` と同じ内容 |
+| `<schema>/<table>/index.html` | テーブルのページ。`<schema>/<table>/README.md` と同じ内容 |
+| `<path>.html` | ほかの Markdown の文書ごとのページ (`methodology.md` には `methodology.html`) |
+| `llms.txt` | AI アシスタント向けのサイトの索引 ([llms.txt](#llmstxt)) |
+| `search.json` | 検索の索引 ([検索](#検索)) |
+
+### ページ
+
+- HTML のページは、隣の Markdown と同じ内容を同じ順で表示します。Markdown は AI アシスタント向けのページ、HTML は人向けのページです
+- 各ページには、`index.html` へリンクするデータセットの名前、検索欄、データセットからそのページまでのパス (データセット・スキーマ・テーブル)、Markdown へのリンクを置きます。`<head>` には名前、説明の最初の段落 (`<meta name="description">`)、Markdown への `<link rel="alternate" type="text/markdown">` を書きます
+- テーブルのページは、読み手が最初に必要とするものから始めます。名前、説明 (1 行が何か)、ライセンス、出典、更新頻度です。次に列を置き、その後にメトリクス、読むテーブルと読まれるテーブル、SQL を置きます。SQL は折りたたみます
+- 列の表の各列にはアンカー `column-<name>` を付けます
+- `entity` のある列には、同じ `entity` の列を持つデータセットの中のほかのテーブル (結合できるテーブル) をリンクで並べます。Markdown にも同じものを書きます
+- ガイドと文書は Markdown (CommonMark と表) として表示します。中に書いた HTML は文字として表示します。ページのある Markdown の文書へのリンクはそのページを指します (`README.md` は `index.html`)。ほかのリンクはそのままです
+- 文はデータセットの `language` で書きます (Markdown と同じ)。ページの `lang` もその言語にします。見出しなどのラベル (Columns、Primary key など) は英語です
+- 各ページはスタイルとスクリプトを自分の中に持ちます。ほかに必要なファイルは `search.json` だけです
+
+### llms.txt
+
+[llms.txt](https://llmstxt.org/) の形のサイトの索引です。データセットの名前を `#` に、説明の最初の段落を引用に書き、ライセンスと出典を続けます。その後に `## Tables` として各テーブルの Markdown へのリンクと説明の最初の段落を、`## Documents` として文書を並べます。リンクはサイトからの相対パスです。
+
+### 検索
+
+`search.json` は検索欄で見つかるものの一覧で、サイトを書き出すときに作ります。各項目は `{kind, name, title, text, path}` です。
+
+- `kind` は `dataset`・`schema`・`table`・`column`・`document` のどれか
+- `name` は名前 (`<schema>.<table>`、`<schema>.<table>.<column>`、文書はデータセットの中のパス)、`title` は表示名、`text` は説明の最初の段落・topics・synonyms・`entity`
+- `path` はページのサイトからの相対パス。列は `<schema>/<table>/index.html#column-<name>`
+
+検索欄は、入力した語をすべて `name`・`title`・`text` のどれかに含む項目を、大文字と小文字を区別せずに表示します。`search.json` をサイトから読むので、HTTP で配信したサイトで動きます。ディスクから直接開いたページでは動きません。
+
+### 書き出し
+
+- `export --markdown` と同じ決まりに従います。フォルダに同じパスのファイルがあると `--force` を付けない限り何も書きません。フォルダには `.tabledoc-export` を書きます。エラーがあると (`--strict` では警告も) 何も書きません
+- サイトが書くパス (`index.html`、`llms.txt`、`search.json`、文書の `.html`) にデータセットのファイルがあるとエラーです
 
 ## 以前の形式
 
