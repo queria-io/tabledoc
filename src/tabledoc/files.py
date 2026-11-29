@@ -17,7 +17,8 @@ from .report import Report
 from .source import legacy_front_matter
 
 #: Relative links in Markdown: [text](target), ![alt](target), and src="target".
-_LINK = re.compile(r"""(\]\(\s*<?)([^)\s>]+)|(\bsrc\s*=\s*["'])([^"']+)""")
+# A Markdown link's destination, in <> (which may hold spaces) or bare, or an HTML src.
+_LINK = re.compile(r"""(\]\(\s*<)([^>\n]+)|(\]\(\s*)([^)\s<>]+)|(\bsrc\s*=\s*["'])([^"']+)""")
 
 #: Fixed, so the same file gets the same type on every machine.
 MEDIA_TYPES = {
@@ -70,7 +71,7 @@ def _is_relative(target: str) -> bool:
 
 def links(text: str) -> list[str]:
     """The relative link targets in ``text``, without #fragment or ?query."""
-    found = (m.group(2) or m.group(4) for m in _LINK.finditer(text))
+    found = (m.group(2) or m.group(4) or m.group(6) for m in _LINK.finditer(text))
     return [t for t in (re.split(r"[?#]", f)[0] for f in found if _is_relative(f)) if t]
 
 
@@ -109,9 +110,8 @@ def _relink(text: str, local: str, path: str, placed: dict[str, str]) -> str:
         return posixpath.relpath(new, posixpath.dirname(path) or ".") + target[len(bare) :]
 
     def replace(m: re.Match[str]) -> str:
-        if m.group(2) is not None:
-            return m.group(1) + swap(m.group(2))
-        return m.group(3) + swap(m.group(4))
+        i = next(i for i in (2, 4, 6) if m.group(i) is not None)
+        return m.group(i - 1) + swap(m.group(i))
 
     return _LINK.sub(replace, text)
 

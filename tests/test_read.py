@@ -533,3 +533,17 @@ def test_a_license_tabledoc_knows_is_filled_in_from_its_id(write):
     assert pdl["title"] == {"ja": "公共データ利用規約（第1.0版）"} and pdl["commercial_use"] is True
     assert by["url"] == {"und": "https://creativecommons.org/licenses/by/4.0/"}
     assert codes(report) == ["known-license"]
+
+
+def test_a_link_in_angle_brackets_may_hold_spaces(write):
+    files = {
+        "tabledoc.yml": "$schema: https://tabledoc.queria.io/schemas/dataset/v1.json\nname: shop\n"
+        + "documents: [guide.md]\n",
+        "guide.md": "See [the notes](<docs/my notes.md#top>) and ![a](<img/a b.png>).\n",
+        "docs/my notes.md": "# Notes\n",
+        "img/a b.png": b"\x89PNG",
+    }
+    report = Report()
+    d = read(Options(write(files), with_source=False), report)
+    assert not report.failed and not report.findings, report.render()
+    assert {f.path for f in d.files} == {"guide.md", "docs/my notes.md", "img/a b.png"}
