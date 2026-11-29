@@ -25,7 +25,7 @@ def test_init_writes_the_files_to_start_from(lake, tmp_path):
     catalog, _ = lake(LAKE)
     root = tmp_path / "shop"
     root.mkdir()
-    written = init(Start(catalog, root, name="shop"))
+    written = init(Start(catalog, root, name="shop")).files
     assert written == ["notes.tabledoc.yml", "sales/orders.tabledoc.yml", "sales/recent.tabledoc.yml", "tabledoc.yml"]
     assert (root / "tabledoc.yml").read_text() == DATASET + "name: shop\n"
     assert (root / "sales/orders.tabledoc.yml").read_text() == (
@@ -45,10 +45,10 @@ def test_init_leaves_the_files_there_and_tables_described_elsewhere(lake, write)
             "src/sales/orders.tabledoc.yml": TABLE + "title: Orders\n",
         }
     ) / "src"
-    assert init(Start(catalog, root)) == ["notes.tabledoc.yml", "sales/recent.tabledoc.yml"]
+    assert init(Start(catalog, root)).files == ["notes.tabledoc.yml", "sales/recent.tabledoc.yml"]
     assert (root / "tabledoc.yml").read_text() == DATASET + "name: shop\ntitle: Shop\n"
     assert (root / "sales/orders.tabledoc.yml").read_text() == TABLE + "title: Orders\n"
-    assert init(Start(catalog, root)) == []
+    assert init(Start(catalog, root)).files == []
 
 
 def test_init_puts_a_table_file_beside_its_dbt_model(lake, write):
@@ -59,20 +59,25 @@ def test_init_puts_a_table_file_beside_its_dbt_model(lake, write):
         "schema": "sales",
         "alias": "orders",
         "original_file_path": "models/sales/orders.sql",
+        "package_name": "p",
         "config": {"materialized": "table", "enabled": True},
     }
+    from_package = {**model, "name": "recent", "alias": "recent", "package_name": "other", "original_file_path": "models/recent.sql"}
     root = write(
         {
             "dbt_project.yml": "name: p\n",
             "models/sales/orders.sql": "select 1 as order_id",
-            "target/manifest.json": json.dumps({"nodes": {"model.p.orders": model}}),
+            "target/manifest.json": json.dumps(
+                {"metadata": {"project_name": "p"}, "nodes": {"model.p.orders": model, "model.other.recent": from_package}}
+            ),
         }
     )
     written = init(Start(catalog, root, name="shop"))
-    assert "models/sales/orders.tabledoc.yml" in written and "sales/orders.tabledoc.yml" not in written
-    assert ".dbtignore" in written
+    assert "models/sales/orders.tabledoc.yml" in written.files and "sales/orders.tabledoc.yml" not in written.files
+    assert written.dbtignore
+    assert "sales/recent.tabledoc.yml" in written.files
     assert (root / ".dbtignore").read_text() == "*.tabledoc.yml\n"
-    assert init(Start(catalog, root)) == []
+    assert init(Start(catalog, root)).files == []
 
 
 def test_init_in_a_dbt_project_needs_the_manifest(lake, write):
@@ -94,3 +99,48 @@ def test_init_from_the_command_line(lake, tmp_path, capsys):
     root.mkdir()
     assert main(["init", "--ducklake", catalog, "--root", str(root), "--name", "shop"]) == 0
     assert "wrote 4 files" in capsys.readouterr().err
+
+
+def test_init_leaves_the_older_format_as_it_is(lake, write):
+    catalog, _ = lake(LAKE)
+    root = write(
+        {
+            "queria.yml": "$schema: https://queria.io/schemas/dataset/v1.json\nname: shop\n",
+            "sales/orders.md": "---\n$schema: https://queria.io/schemas/table/v1.json\ntable: sales.orders\ntitle: Orders\n---\n",
+        }
+    )
+    assert init(Start(catalog, root)).files == ["notes.tabledoc.yml", "sales/recent.tabledoc.yml"]
+
+
+def test_init_refuses_two_tables_in_one_file(lake, write):
+    catalog, _ = lake(LAKE)
+    model = {
+        "resource_type": "model",
+        "name": "notes",
+        "schema": "main",
+        "alias": "notes",
+        "original_file_path": "sales/orders.sql",
+        "config": {"materialized": "table", "enabled": True},
+    }
+    root = write(
+        {
+            "dbt_project.yml": "name: p\n",
+            "sales/orders.sql": "select 1",
+            "target/manifest.json": json.dumps({"nodes": {"model.p.notes": model}}),
+        }
+    )
+    with pytest.raises(SpecError, match="main.notes, sales.orders would all be described in sales/orders.tabledoc.yml"):
+        init(Start(catalog, root, name="shop"))
+    assert not (root / "tabledoc.yml").exists()
+
+
+def test_init_refuses_a_folder_tabledoc_does_not_read(lake, tmp_path):
+    catalog, _ = lake("CREATE SCHEMA lake.target; CREATE TABLE lake.target.t AS SELECT 1 AS x")
+    with pytest.raises(SpecError, match="target/t.tabledoc.yml would be in a folder tabledoc does not read"):
+        init(Start(catalog, tmp_path, name="shop"))
+
+
+def test_init_needs_the_root(lake, tmp_path):
+    catalog, _ = lake(LAKE)
+    with pytest.raises(SpecError, match="not a folder"):
+        init(Start(catalog, tmp_path / "missing", name="shop"))

@@ -114,11 +114,13 @@ def makes_table(node: dict[str, Any]) -> bool:
 
 
 def model_files(manifest: dict[str, Any]) -> dict[Key, str]:
-    """The file (SQL or Python) of each model that makes a table, by its (schema, alias) in lower case."""
+    """The file (SQL or Python) of each model of the project that makes a table, by its (schema, alias)
+    in lower case. The models of installed packages are left out: their files are not under the root."""
+    project = (manifest.get("metadata") or {}).get("project_name")
     return {
         (str(node.get("schema", "")).lower(), str(node.get("alias") or node.get("name", "")).lower()): node["original_file_path"]
         for node in (manifest.get("nodes") or {}).values()
-        if makes_table(node) and node.get("original_file_path")
+        if makes_table(node) and node.get("original_file_path") and (project is None or node.get("package_name") == project)
     }
 
 

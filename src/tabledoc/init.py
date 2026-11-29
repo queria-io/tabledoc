@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import NamedTuple
 
-from . import dbt, schemas, tables
+from . import dbt, legacy, schemas, tables
 from .description import (
     DBTIGNORE,
     DBTIGNORED,
@@ -25,7 +26,16 @@ from .description import (
 from .dump import Source, dataset_name, render
 from .load import ALIAS, attached
 from .report import Report, SpecError
-from .source import DATASET_FILE, DEFAULT_SCHEMA, TABLE_SUFFIX, Key, read_table_files
+from .source import (
+    DATASET_FILE,
+    DEFAULT_SCHEMA,
+    EXPORT_MARK,
+    IGNORED_DIRS,
+    TABLE_SUFFIX,
+    Key,
+    read_legacy_tables,
+    read_table_files,
+)
 
 
 @dataclass(frozen=True)
@@ -65,9 +75,11 @@ def _models(start: Start) -> dict[Key, str] | None:
 
 
 def _described(root: Path, models: dict[Key, str] | None) -> set[Key]:
-    """The tables a table file under ``root`` describes already, wherever it is, in lower case."""
+    """The tables a table file under ``root`` (or the older format's Markdown) describes already, in lower case."""
     by_file = {root / path: key for key, path in (models or {}).items()}
-    return {(t.schema.lower(), t.name.lower()) for t in read_table_files(root, Report(), by_file)}
+    report = Report()
+    found = [*read_table_files(root, report, by_file), *read_legacy_tables(root, report)]
+    return {(t.schema.lower(), t.name.lower()) for t in found}
 
 
 def table_path(key: Key, models: dict[Key, str] | None) -> str:
@@ -77,6 +89,14 @@ def table_path(key: Key, models: dict[Key, str] | None) -> str:
     if model:
         return Path(model).with_suffix(TABLE_SUFFIX).as_posix()
     return f"{name}{TABLE_SUFFIX}" if schema == DEFAULT_SCHEMA else f"{schema}/{name}{TABLE_SUFFIX}"
+
+
+def _unread(root: Path, path: str) -> bool:
+    """Whether the reader skips the folder of ``path``: a hidden folder, one of `IGNORED_DIRS`, or an export."""
+    folders = PurePosixPath(path).parts[:-1]
+    return any(f in IGNORED_DIRS or f.startswith(".") for f in folders) or any(
+        (root.joinpath(*folders[: i + 1]) / EXPORT_MARK).is_file() for i in range(len(folders))
+    )
 
 
 def _dataset(start: Start) -> dict[str, str]:
@@ -89,21 +109,46 @@ def _dataset(start: Start) -> dict[str, str]:
 
 
 def files(start: Start) -> dict[str, str]:
-    """The text of each file init writes, by its path under the root: the ones not there yet."""
+    """The text of each file init writes, by its path under the root: the ones not there yet.
+
+    Refused when two tables would get the same file, or a table's file would be where it is not read."""
     models = _models(start)
     described = _described(start.root, models)
-    found = {
-        table_path(key, models): render({"$schema": schemas.TABLE, "columns": [{"name": c} for c in columns]})
-        for key, columns in _columns(start.catalog, start.schema).items()
+    columns = {
+        key: names
+        for key, names in _columns(start.catalog, start.schema).items()
         if (key[0].lower(), key[1].lower()) not in described
     }
-    if not (start.root / DATASET_FILE).is_file():
+    paths = {key: table_path(key, models) for key in columns}
+    by_path: dict[str, list[Key]] = {}
+    for key, path in paths.items():
+        by_path.setdefault(path, []).append(key)
+    shared = {path: keys for path, keys in by_path.items() if len(keys) > 1}
+    if shared:
+        raise SpecError("; ".join(f"{', '.join('.'.join(k) for k in keys)} would all be described in {path}" for path, keys in shared.items()))
+    unread = sorted(path for path in paths.values() if _unread(start.root, path))
+    if unread:
+        raise SpecError(f"{', '.join(unread)} would be in a folder tabledoc does not read; describe those tables by hand")
+    found = {
+        paths[key]: render({"$schema": schemas.TABLE, "columns": [{"name": c} for c in names]})
+        for key, names in columns.items()
+    }
+    if not any((start.root / f).is_file() for f in (DATASET_FILE, legacy.DATASET_FILE)):
         found = {DATASET_FILE: render(_dataset(start)), **found}
     return {path: text for path, text in found.items() if not (start.root / path).exists()}
 
 
-def init(start: Start) -> list[str]:
-    """Write the files ``start`` is missing under its root; their paths, `.dbtignore` with them when it changed."""
+class Written(NamedTuple):
+    #: The files init wrote, by their paths under the root.
+    files: list[str]
+    #: Whether init added the table files to `.dbtignore`.
+    dbtignore: bool
+
+
+def init(start: Start) -> Written:
+    """Write the files ``start`` is missing under its root."""
+    if not start.root.is_dir():
+        raise SpecError(f"{start.root} is not a folder; make it first")
     if ".fdl" in start.root.resolve().parts:
         raise SpecError(f"{start.root} is inside .fdl/, which only fdl writes; give a folder outside it")
     written = files(start)
@@ -118,7 +163,7 @@ def init(start: Start) -> list[str]:
             _add_line(start.root / DBTIGNORE, DBTIGNORED)
     except OSError as exc:
         raise SpecError(f"cannot write under {start.root}: {exc}") from exc
-    return sorted([*written, *([DBTIGNORE] if ignore else [])])
+    return Written(sorted(written), ignore)
 
 
 def _add_line(path: Path, line: str) -> None:

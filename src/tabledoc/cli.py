@@ -90,9 +90,11 @@ def main(argv: list[str] | None = None) -> int:
         except SpecError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        for path in written:
+        for path in written.files:
             print(f"wrote {path}", file=sys.stderr)
-        print(f"wrote {len(written)} files in {args.root}", file=sys.stderr)
+        if written.dbtignore:
+            print("added *.tabledoc.yml to .dbtignore", file=sys.stderr)
+        print(f"wrote {len(written.files)} files in {args.root}", file=sys.stderr)
         return 0
     if args.command == "dump":
         try:
