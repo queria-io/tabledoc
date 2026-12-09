@@ -18,10 +18,8 @@ a part that does not apply is `''`, so the dataset's rows have all three `''`.
     table_dependencies  the tables each table's SQL reads
     files               the documents and what they link to
 
-`table_profiles`, `column_profiles` and `column_values` are part of the format too
-(`PROFILES`), written by `tabledoc profile`, not by `tabledoc load`. They are ordinary tables of
-the catalog, versioned with the data. FDL does not know what they mean;
-`files.sha256` is declared to it as an asset column.
+They are ordinary tables of the catalog, versioned with the data. FDL does not
+know what they mean; `files.sha256` is declared to it as an asset column.
 """
 
 from __future__ import annotations
@@ -77,17 +75,6 @@ TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
     "table_areas": ({**_ON, "area": _V, "position": "INTEGER"}, (*_ON, "area")),
     "table_dependencies": ({**_ON, "depends_on": _V}, (*_ON, "depends_on")),
     "files": ({"path": _V, "sha256": _V, "bytes": "BIGINT", "media_type": _V}, ("path",)),
-}
-
-#: The optional profile tables: computed from the data by `tabledoc profile`, never merged, and not written by load.
-#: They hold what an FDL profile holds, under the same names.
-PROFILES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
-    "table_profiles": ({**_ON, "rows": "BIGINT"}, tuple(_ON)),
-    "column_profiles": (
-        {**_WHERE, "null_count": "BIGINT", "distinct_count": "BIGINT", "min": _V, "max": _V},
-        _AT,
-    ),
-    "column_values": ({**_WHERE, "value": _V, "count": "BIGINT"}, (*_AT, "value")),
 }
 
 #: The keys of the `dataset` table.
@@ -544,7 +531,7 @@ def write(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
     Rows are added, changed and removed by their primary key, so a version
     changes only the cells that differ, and merges with others' changes by them.
     The tables an earlier tabledoc wrote and this one does not (`texts`) are dropped;
-    any other table of ``schema``, the profile tables among them, is left as it is.
+    any other table of ``schema`` is left as it is.
     """
     con.execute("BEGIN")
     try:
@@ -558,21 +545,6 @@ def write(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
         ).fetchall():
             if table.lower() in _EARLIER:
                 con.execute(f"DROP TABLE {catalog}.{quote(schema)}.{quote(table)}")
-    except BaseException:
-        con.execute("ROLLBACK")
-        raise
-    con.execute("COMMIT")
-
-
-def write_profiles(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
-    """Make the profile tables of ``schema`` in ``catalog`` hold ``found`` and no other rows, in one
-    transaction, by their primary key as `write` does. The other tables are left as they are."""
-    con.execute("BEGIN")
-    try:
-        con.execute(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{quote(schema)}")
-        with tempfile.TemporaryDirectory(prefix="tabledoc-") as tmp:
-            for table, (columns, key) in PROFILES.items():
-                _write_table(con, catalog, schema, table, columns, key, found.get(table) or [], Path(tmp))
     except BaseException:
         con.execute("ROLLBACK")
         raise

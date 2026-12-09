@@ -69,14 +69,4 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 
 テーブルのうち `tables.sql`・`tables.source_path`・`table_dependencies` の 3 つは、テーブルの意味ではなく、テーブルをどう作ったかを示します。人は書きません。ツールがビルドから埋めます (`tabledoc load` が dbt の manifest から)。読み手はテーブルの系譜として表示します。ビルドは `sql` を前のバージョンと比較して、SQL の変わらないテーブルの作り直しを省けます。
 
-## プロファイル
-
-データから数えた値を持つテーブルが 3 つあります。読み手がその値で検索するためのもので、置くかどうかは任意です。人は書きません。プログラムがデータ (DuckLake や Iceberg の列の統計、または SQL の集計) から数えて書き、データが変わったらマージせずに書き直します (DuckLake のカタログでは `tabledoc profile` が書きます)。[FDL のプロファイル](https://fdl.queria.io/ja/spec/versions#profiles) と同じ値を同じ名前で持ちます。
-
-| テーブル | 主キー | ほかの列 |
-| --- | --- | --- |
-| `table_profiles` | `schema_name`・`table_name` | `rows` |
-| `column_profiles` | `schema_name`・`table_name`・`column_name` | `null_count`・`distinct_count`・`min`・`max` (文字列) |
-| `column_values` | `schema_name`・`table_name`・`column_name`・`value` | `count`: その値を持つ行の数。異なる値が 2,000 個以下の列はすべての値、それより多い列は多い順に 10 個 |
-
-FDL では、各バージョンのプロファイルを FDL 自身のファイルとして持ち、これらのテーブルには書きません。複数のデータセットをまたぐ検索は読み手が行います。読み手は各データセットのテーブルを集めて、自分の索引を作ります。
+データから数えた値 (行数・NULL の数・列の値) は、これらのテーブルに持ちません。データの置き場が持ちます。FDL では各バージョンの[プロファイル](https://fdl.queria.io/ja/spec/versions#profiles)です。

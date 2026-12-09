@@ -31,17 +31,9 @@ JOIN lake._tabledoc.descriptions d USING (schema_name, table_name)
 WHERE d.column_name = '';
 ```
 
-## データを数える
-
-`tabledoc profile` は、行数・NULL の数・異なる値の数・多い値を数えて、さらに 3 つのテーブルに書きます。その値で検索する読み手のためのものです。
-
-```bash
-tabledoc profile --ducklake lake.sqlite
-```
-
 ## FDL と使う
 
-[FDL](https://fdl.queria.io/ja) では、`load` は `fdl clone` が作る作業用メタデータに書き、`fdl commit` がデータと説明を一緒に持つバージョンを作ります。`load` は各テーブルの主キーとアセットの列も FDL に宣言します。各バージョンのプロファイルは fdl が書くので、`tabledoc profile` は使いません。
+[FDL](https://fdl.queria.io/ja) では、`load` は `fdl clone` が作る作業用メタデータに書き、`fdl commit` がデータと説明を一緒に持つバージョンを作ります。`load` は各テーブルの主キーとアセットの列も FDL に宣言します。
 
 ```bash
 tabledoc load --ducklake work.sqlite --out build/assets

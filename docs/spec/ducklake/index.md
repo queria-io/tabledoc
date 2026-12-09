@@ -69,14 +69,4 @@ The areas a table covers, the tables it reads, and the documents.
 
 Three parts of the tables say how a table was built, not what it means: `tables.sql`, `tables.source_path` and `table_dependencies`. People do not write them; a tool fills them in from the build (from dbt's manifest, by `tabledoc load`). A reader shows them as a table's lineage, and a build can compare `sql` with the last version's to skip a table whose SQL did not change.
 
-## Profiles
-
-Three more tables hold what was counted in the data, so that readers can search by it. They are optional. People do not write them; a program counts them from the data (the column statistics of DuckLake or Iceberg, or an SQL query) and writes them again when the data changes, without merging (`tabledoc profile` does this for a DuckLake catalog). They hold what [an FDL profile](https://fdl.queria.io/spec/versions#profiles) holds, under the same names.
-
-| Table | Primary key | Other columns |
-| --- | --- | --- |
-| `table_profiles` | `schema_name`, `table_name` | `rows` |
-| `column_profiles` | `schema_name`, `table_name`, `column_name` | `null_count`, `distinct_count`, `min`, `max` (as text) |
-| `column_values` | `schema_name`, `table_name`, `column_name`, `value` | `count`: the rows that hold the value. Every value of a column with 2,000 distinct values or fewer, else its 10 most common |
-
-With FDL, each version has these profiles as FDL's own files, and these tables are not written. Searching across datasets is the reader's work: it gathers the tables of each dataset into an index of its own.
+What was counted in the data (row counts, nulls, the values a column holds) is not in these tables. The data store holds it: with FDL, each version's [profiles](https://fdl.queria.io/spec/versions#profiles).
