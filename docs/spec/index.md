@@ -31,5 +31,5 @@ It exits with 1 when there are errors (with `--strict`, warnings too) and 2 when
 ## $schema and versions
 
 - tabledoc ships its JSON Schemas and serves them at `https://tabledoc.queria.io/schemas/<kind>/v<n>.json`. The kinds are `dataset` and `table`
-- `v1` is fixed. Adding keys keeps the version. Changing what a key means, or removing one, makes `v2`, and tabledoc reads both for a while
+- Adding keys keeps the version. Until `v1` is fixed, its keys may still be renamed or removed; tabledoc then reads only the keys of this page. Once it is fixed, changing what a key means, or removing one, makes `v2`, and tabledoc reads both for a while
 - A file with a `$schema` this tabledoc does not know is refused, with a request to upgrade tabledoc
