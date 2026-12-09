@@ -223,7 +223,7 @@ def test_dbt_models(write):
             {"name": "id", "title": {"und": "ID"}, "entity": "order"},
             {"name": "day", "description": {"und": "Day"}, "dimension": "time", "granularity": "day"},
         ],
-        "metrics": [{"name": "total", "agg": "sum", "expr": "amount", "description": {"und": "Sum"}}],
+        "metrics": [{"name": "total", "agg": "sum", "expr": "amount", "description": "Sum"}],
     }
 
 
@@ -380,7 +380,7 @@ def test_text_in_more_than_one_language(write):
         {
             "tabledoc.yml": DATASET
             + "name: shop\nlanguage: ja\ntitle: {ja: 店, en: Shop}\ndescription: 店の注文\n"
-            + "topics: {ja: [小売], en: [retail]}\nsources: [{id: s, title: {ja: 出典, en: Source}, url: https://x.example}]\n",
+            + "topics: {ja: [小売], en: [retail]}\nsources: [{id: s, title: 出典, url: https://x.example}]\n",
             "sales/orders.tabledoc.yml": TABLE + "columns: [{name: id, title: {en: Order ID}}]\n",
         }
     )
@@ -390,7 +390,7 @@ def test_text_in_more_than_one_language(write):
     assert dataset["title"] == {"ja": "店", "en": "Shop"}
     assert dataset["description"] == {"ja": "店の注文"}
     assert dataset["topics"] == {"ja": ["小売"], "en": ["retail"]}
-    assert dataset["sources"] == [{"id": "s", "title": {"ja": "出典", "en": "Source"}, "url": {"ja": "https://x.example"}}]
+    assert dataset["sources"] == [{"id": "s", "title": "出典", "url": "https://x.example"}]
     assert document["tables"][0]["columns"] == [{"name": "id", "title": {"en": "Order ID"}}]
 
 
@@ -436,8 +436,8 @@ def test_a_license_tabledoc_knows_is_filled_in_from_its_id(write):
         write({"tabledoc.yml": DATASET + "name: d\nlicenses: [JP-PDL-1.0, {id: CC-BY-4.0, url: https://example.com}]\n"})
     )
     pdl, by = document["dataset"]["licenses"]
-    assert pdl["title"] == {"ja": "公共データ利用規約（第1.0版）"} and pdl["commercial_use"] is True
-    assert by["url"] == {"und": "https://creativecommons.org/licenses/by/4.0/"}
+    assert pdl["title"] == "公共データ利用規約（第1.0版）" and pdl["commercial_use"] is True
+    assert by["url"] == "https://creativecommons.org/licenses/by/4.0/"
     assert codes(report) == ["known-license"]
 
 

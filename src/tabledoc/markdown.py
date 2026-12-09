@@ -255,12 +255,8 @@ def _dataset(d: Description, schemas: list[dict[str, Any]], tables: list[Table])
 def _one(record: dict[str, Any], keys: tuple[str, ...], language: str) -> dict[str, Any]:
     """``record`` with each text of ``keys`` in ``language`` alone (`languages.one`)."""
     flat = {k: languages.one(v, language) if k in keys else v for k, v in record.items()}
-    for k in languages.LISTS:
-        if isinstance(flat.get(k), list):
-            flat[k] = [_one(e, languages.ENTRY, language) if isinstance(e, dict) else e for e in flat[k]]
-    for k, inner in (("columns", languages.COLUMN), ("metrics", languages.METRIC)):
-        if isinstance(flat.get(k), list):
-            flat[k] = [_one(e, inner, language) for e in flat[k]]
+    if isinstance(flat.get("columns"), list):
+        flat["columns"] = [_one(c, languages.COLUMN, language) for c in flat["columns"]]
     return flat
 
 

@@ -14,7 +14,7 @@
     "description": { "$ref": "#/$defs/text" },
     "topics": { "$ref": "#/$defs/texts", "description": "Topics, as a repository's topics on GitHub." },
     "synonyms": { "$ref": "#/$defs/texts", "description": "Other names people search for it by." },
-    "homepage": { "$ref": "#/$defs/text" },
+    "homepage": { "type": "string", "minLength": 1 },
     "repository": { "type": "string", "format": "uri" },
     "language": { "$ref": "#/$defs/language" },
     "issued": { "$ref": "#/$defs/date" },
@@ -83,8 +83,8 @@
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "minLength": 1, "description": "Short and fixed: the other entries and the tables refer to the license by it. An SPDX identifier when the license has one." },
-              "url": { "$ref": "#/$defs/text" },
-              "title": { "$ref": "#/$defs/text" },
+              "url": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
               "commercial_use": { "type": "boolean" },
               "share_alike": { "type": "boolean" },
               "attribution_required": { "type": "boolean" }
@@ -104,8 +104,8 @@
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "minLength": 1, "description": "Short and fixed: the other entries and the tables refer to the source by it." },
-              "title": { "$ref": "#/$defs/text" },
-              "url": { "$ref": "#/$defs/text" }
+              "title": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "minLength": 1 }
             }
           }
         ]
@@ -119,8 +119,8 @@
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "minLength": 1 },
-          "title": { "$ref": "#/$defs/text" },
-          "url": { "$ref": "#/$defs/text" },
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
           "roles": { "$ref": "#/$defs/strings" }
         }
       }
@@ -133,8 +133,8 @@
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "minLength": 1 },
-          "title": { "$ref": "#/$defs/text" },
-          "url": { "$ref": "#/$defs/text" },
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
           "format": { "type": "string", "minLength": 1, "description": "The file format: a media type such as text/csv, or a name such as Parquet." }
         }
       }

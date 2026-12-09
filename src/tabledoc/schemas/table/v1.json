@@ -62,7 +62,7 @@
         "name": { "type": "string", "minLength": 1 },
         "agg": { "type": "string", "minLength": 1, "description": "sum, max, count_distinct, ..." },
         "expr": { "type": "string", "minLength": 1 },
-        "description": { "$ref": "../dataset/v1.json#/$defs/text" }
+        "description": { "type": "string", "minLength": 1 }
       }
     }
   }

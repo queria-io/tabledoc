@@ -411,14 +411,10 @@ def _by_id(
 def _known(entry: dict[str, Any], where: Path, language: str, report: Report) -> dict[str, Any]:
     """A license tabledoc knows by its id, as tabledoc knows it; any other as written. Keys
     written that differ from the known ones are dropped with a warning."""
-    held = licenses.known(entry, language)
+    held = licenses.known(entry)
     if held is None:
         return entry
-    text = languages.ENTRY
-    if any(
-        k not in held or (languages.one(v, language) != languages.one(held[k], language) if k in text else v != held[k])
-        for k, v in entry.items()
-    ):
+    if any(k not in held or v != held[k] for k, v in entry.items()):
         report.warning(
             "known-license",
             f"license {entry['id']} is known to tabledoc; its title, url and terms are tabledoc's, not the ones written",
