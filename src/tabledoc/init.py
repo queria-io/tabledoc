@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
-from . import dbt, legacy, schemas, tables
+from . import dbt, schemas, tables
 from .description import (
     DBTIGNORE,
     DBTIGNORED,
@@ -34,7 +34,6 @@ from .source import (
     MODEL_SUFFIXES,
     TABLE_SUFFIX,
     Key,
-    read_legacy_tables,
     read_table_files,
     stem,
 )
@@ -81,10 +80,10 @@ def _models(start: Start) -> dict[Key, str] | None:
 
 
 def _described(root: Path, models: dict[Key, str] | None) -> set[Key]:
-    """The tables a table file under ``root`` (or the older format's Markdown) describes already, in lower case."""
+    """The tables a table file under ``root`` describes already, in lower case."""
     by_file = {root / path: key for key, path in (models or {}).items()}
     report = Report()
-    found = [*read_table_files(root, report, by_file), *read_legacy_tables(root, report)]
+    found = read_table_files(root, report, by_file)
     return {(t.schema.lower(), t.name.lower()) for t in found}
 
 
@@ -164,7 +163,7 @@ def _plan(start: Start) -> tuple[dict[str, str], dict[str, Key]]:
         paths[key]: render({"$schema": schemas.TABLE, "columns": [{"name": c} for c in names]})
         for key, names in columns.items()
     }
-    if not any((start.root / f).is_file() for f in (DATASET_FILE, legacy.DATASET_FILE)):
+    if not (start.root / DATASET_FILE).is_file():
         found = {DATASET_FILE: render(_dataset(start)), **found}
     left = {path: key for key, path in paths.items() if (start.root / path).exists()}
     return {path: text for path, text in found.items() if not (start.root / path).exists()}, left

@@ -19,7 +19,7 @@ from typing import Any
 
 import yaml
 
-from . import legacy, schemas
+from . import schemas
 from .report import Report, SpecError
 
 DATASET_FILE = "tabledoc.yml"
@@ -55,8 +55,6 @@ class Table:
 class Dataset:
     record: dict[str, Any]
     path: Path
-    #: Name -> URL of the other datasets the SQL reads, from queria.yml `catalogs` (the older format only).
-    dependencies: dict[str, str]
 
 
 def rel(root: Path, path: Path) -> str:
@@ -89,35 +87,23 @@ def _yaml(path: Path) -> Any:
 
 
 def _unknown(schema: Any, path: Path) -> SpecError:
-    if isinstance(schema, str) and schema.startswith(schemas.MOVED_BASE):
-        moved = schemas.BASE + schema[len(schemas.MOVED_BASE) :]
-        return SpecError(f"{path}: $schema {schema} has moved; write {moved}")
     return SpecError(f"{path}: $schema {schema} is not one this tabledoc knows; upgrade tabledoc")
 
 
 def read_dataset(root: Path, report: Report) -> Dataset:
-    """tabledoc.yml, else queria.yml (the older format)."""
-    current, older = root / DATASET_FILE, root / legacy.DATASET_FILE
-    if current.is_file() and older.is_file():
-        raise SpecError(f"{root}: both {DATASET_FILE} and {legacy.DATASET_FILE} are here; keep {DATASET_FILE}")
-    path = current if current.is_file() else older if older.is_file() else None
-    if path is None:
+    """tabledoc.yml."""
+    path = root / DATASET_FILE
+    if not path.is_file():
         raise SpecError(f"{root}: no {DATASET_FILE} here")
     record = _yaml(path)
     if not isinstance(record, dict):
         raise SpecError(f"{path}: the top level is not a mapping")
-    expected = schemas.DATASET if path is current else schemas.LEGACY_DATASET
-    if record.get("$schema") != expected:
+    if record.get("$schema") != schemas.DATASET:
         if record.get("$schema"):
             raise _unknown(record.get("$schema"), path)
-        raise SpecError(f"{path}: $schema has to be {expected}")
-    schemas.check(record, expected, path, report)
-    if path is current:
-        return Dataset(record={k: v for k, v in record.items() if k != "$schema"}, path=path, dependencies={})
-    report.info("legacy-format", f"read as {DATASET_FILE}; rename it", path)
-    converted = legacy.dataset({k: v for k, v in record.items() if k != "$schema"})
-    dependencies = converted.pop("catalogs", None)
-    return Dataset(record=converted, path=path, dependencies=dependencies if isinstance(dependencies, dict) else {})
+        raise SpecError(f"{path}: $schema has to be {schemas.DATASET}")
+    schemas.check(record, schemas.DATASET, path, report)
+    return Dataset(record={k: v for k, v in record.items() if k != "$schema"}, path=path)
 
 
 #: The files of a dbt model: SQL, or Python for a Python model.
@@ -166,15 +152,13 @@ def read_table_files(root: Path, report: Report, models: dict[Path, Key] | None 
     models = models or {}
     tables = []
     for path in walk(root, (".yml", ".yaml")):
-        if path.parent == root and path.name in (DATASET_FILE, legacy.DATASET_FILE):
+        if path.parent == root and path.name == DATASET_FILE:
             continue
         try:
             record = yaml.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError:
             continue
         schema = record.get("$schema") if isinstance(record, dict) else None
-        if isinstance(schema, str) and schema.startswith(schemas.MOVED_BASE):
-            raise _unknown(schema, path)
         if not isinstance(schema, str) or not schema.startswith(schemas.BASE):
             continue
         if schema != schemas.TABLE:
@@ -190,42 +174,4 @@ def read_table_files(root: Path, report: Report, models: dict[Path, Key] | None 
         if key is not None:
             body = {k: v for k, v in record.items() if k not in ("$schema", "name")}
             tables.append(Table(*key, record=body, path=path, guide=sibling_guide(root, path)))
-    return tables
-
-
-def legacy_front_matter(path: Path) -> tuple[dict[str, Any], str] | None:
-    """(front matter, body) of a Markdown table file in the older format, else None."""
-    split = legacy.split_front_matter(path.read_text(encoding="utf-8"))
-    if split is None:
-        return None
-    try:
-        record = yaml.safe_load(split[0])
-    except yaml.YAMLError:
-        return None
-    schema = record.get("$schema") if isinstance(record, dict) else None
-    if not isinstance(schema, str) or not schema.startswith(schemas.LEGACY_BASE):
-        return None
-    if schema != schemas.LEGACY_TABLE:
-        raise _unknown(schema, path)
-    return record, split[1].lstrip("\r\n")
-
-
-def read_legacy_tables(root: Path, report: Report) -> list[Table]:
-    """Markdown with a table in its front matter (the older format)."""
-    tables = []
-    for path in walk(root, (".md",)):
-        found = legacy_front_matter(path)
-        if found is None:
-            continue
-        record, body = found
-        schemas.check(record, schemas.LEGACY_TABLE, path, report)
-        if not isinstance(record.get("table"), str) or "." not in record["table"]:
-            continue
-        schema, name = record["table"].split(".", 1)
-        converted = legacy.table({k: v for k, v in record.items() if k not in ("$schema", "table")})
-        tables.append(
-            Table(schema, name, record=converted, path=path, guide=rel(root, path) if body.strip() else None)
-        )
-    if tables:
-        report.info("legacy-format", f"{len(tables)} tables read from Markdown front matter; move them to <table>{TABLE_SUFFIX}")
     return tables

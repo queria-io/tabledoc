@@ -33,7 +33,7 @@ class Options:
 
 @dataclass(frozen=True)
 class Description:
-    """What the author wrote, with the older formats read as today's.
+    """What the author wrote.
 
     Records are plain dicts and lists, keys in a fixed order. Guides and the
     files they link to are named by path; ``files`` lists each with its sha256,
@@ -284,7 +284,7 @@ def read(options: Options, report: Report) -> Description:
     dataset = source.read_dataset(root, report)
     models, attached = _dbt_tables(options, report)
     sql = {root / str(m.record["source_path"]): m.key for m in models if m.record.get("source_path")}
-    written = [*source.read_table_files(root, report, sql), *source.read_legacy_tables(root, report)]
+    written = source.read_table_files(root, report, sql)
     _check_dbtignore(root, written, report)
     tables = _merge(models, written, report)
     _warn_metrics(tables, report)
@@ -304,7 +304,7 @@ def read(options: Options, report: Report) -> Description:
         # An image keeps its path under the root, as a file a document links to does.
         named.append((image, image, dataset.path))
     schema_list = [_place(s, s["name"], root, dataset.path, report, named) for s in _schemas(record, tables)]
-    shaped = lineage.fill([_table(t) for t in tables], {**attached, **dataset.dependencies}, report)
+    shaped = lineage.fill([_table(t) for t in tables], attached, report)
     by_key = {t.key: t for t in tables}
     _note_entities(shaped, by_key, report)
     placed_tables = [
@@ -343,7 +343,7 @@ def read(options: Options, report: Report) -> Description:
         tables=listed,
         files=sent,
         source=git.source(root) if options.with_source else None,
-        dependencies={name: {"url": url} for name, url in sorted({**attached, **dataset.dependencies}.items())} or None,
+        dependencies={name: {"url": url} for name, url in sorted(attached.items())} or None,
     )
 
 

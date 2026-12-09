@@ -1,7 +1,6 @@
 """The files whose content is sent: guides, README.md, docs, and what they link to.
 
-Each is named by its path under the root, with its sha256. A
-Markdown table file of the older format is sent without its front matter.
+Each is named by its path under the root, with its sha256.
 """
 
 from __future__ import annotations
@@ -14,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from .report import Report
-from .source import legacy_front_matter
 
 #: Relative links in Markdown: [text](target), ![alt](target), and src="target".
 # A Markdown link's destination, in <> (which may hold spaces) or bare, or an HTML src.
@@ -56,13 +54,8 @@ def media_type(path: str) -> str:
 
 
 def content(root: Path, path: str) -> bytes:
-    """What is sent for ``path``: the file, or a Markdown table file's text below its front matter."""
-    file = root / path
-    if path.lower().endswith(".md"):
-        found = legacy_front_matter(file)
-        if found is not None:
-            return found[1].encode("utf-8")
-    return file.read_bytes()
+    """What is sent for ``path``: the file as it is."""
+    return (root / path).read_bytes()
 
 
 def _is_relative(target: str) -> bool:

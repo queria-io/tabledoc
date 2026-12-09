@@ -98,65 +98,6 @@ def test_tables_by_place_with_guides_and_linked_files(write):
     assert json.dumps(again) == json.dumps(document)
 
 
-def test_the_older_format(write):
-    root = write(
-        {
-            "queria.yml": "$schema: https://queria.io/schemas/dataset/v1.json\n"
-            + "name: old\ntitle: Old\ntitle_kana: オールド\nlanguage: ja\nthemes: [economy]\ncover: cover.png\n"
-            + "keywords: [money]\n"
-            + "sources: [{title: Site, path: https://site.example}]\n"
-            + "catalogs: {other: https://data.example/datasets/o/other/}\n",
-            "models/a.md": "---\n$schema: https://queria.io/schemas/table/v1.json\ntable: s.a\n"
-            + "primary_key: [id]\npublished: false\nfields:\n"
-            + "  - {name: id, semantic: {role: entity, name: code}}\n"
-            + "  - {name: pref, semantic: {role: entity, name: lg_code}}\n"
-            + "  - {name: kind, semantic: {role: dimension}}\n"
-            + "  - {name: value, semantic: {role: measure, agg: sum}}\n"
-            + "  - {name: count, semantic: {role: measure}}\n"
-            + "sql: select * from other.x.y join s.b using (id)\n---\n\nThe guide.\n",
-            "models/b.md": "---\n$schema: https://queria.io/schemas/table/v1.json\ntable: s.b\n"
-            + "keywords: [rates]\npublished: true\n---\n",
-            "cover.png": b"PNG",
-        }
-    )
-    document, report = run(root)
-    assert not report.failed, report.render()
-    assert "metric-without-agg" in codes(report)
-    assert document["dataset"]["title_reading"] == {"ja": "オールド"}
-    assert document["dataset"]["image"] == "cover.png"
-    assert document["dataset"]["topics"] == {"ja": ["money"]}
-    assert "annotations" not in document["dataset"]
-    assert document["dataset"]["sources"] == [
-        {"id": "https://site.example", "title": {"ja": "Site"}, "url": {"ja": "https://site.example"}}
-    ]
-    assert "catalogs" not in document["dataset"]
-    assert read(Options(root, with_source=False), Report()).dependencies == {
-        "other": {"url": "https://data.example/datasets/o/other/"}
-    }
-    a = document["tables"][0]
-    assert a["columns"] == [
-        {"name": "id", "entity": "code"},
-        {"name": "pref", "entity": "lg_code"},
-        {"name": "kind", "dimension": "categorical"},
-        {"name": "value"},
-        {"name": "count"},
-    ]
-    assert a["metrics"] == [
-        {"name": "value", "agg": "sum", "expr": "value"},
-        {"name": "count", "expr": "count"},
-    ]
-    assert a["depends_on"] == ["other.x.y", "s.b"]
-    assert a["documents"] == ["s/a/README.md"]
-    assert a["hidden"] is True
-    sent = next(f for f in document["files"] if f["path"] == "s/a/README.md")
-    assert sent["sha256"] == hashlib.sha256(b"The guide.\n").hexdigest()
-    assert "documents" not in document["tables"][1]
-    assert document["tables"][1]["topics"] == {"ja": ["rates"]}
-    assert document["tables"][1]["hidden"] is False
-    d = read(Options(root, with_source=False), Report())
-    assert d.content(next(f for f in d.files if f.path == "s/a/README.md")) == b"The guide.\n"
-
-
 @pytest.mark.parametrize(
     ("files", "code"),
     [
@@ -182,7 +123,6 @@ def test_missing_docs_are_errors(write):
 @pytest.mark.parametrize(
     "files",
     [
-        {"tabledoc.yml": DATASET + "name: d\n", "queria.yml": "name: d\n"},
         {"tabledoc.yml": "$schema: https://tabledoc.queria.io/schemas/dataset/v9.json\nname: d\n"},
         {"tabledoc.yml": DATASET + "name: d\n", "s/a.tabledoc.yml": "$schema: https://tabledoc.queria.io/schemas/table/v9.json\n"},
         {},
@@ -190,18 +130,6 @@ def test_missing_docs_are_errors(write):
 )
 def test_cannot_read(write, files):
     with pytest.raises(SpecError):
-        run(write(files))
-
-
-@pytest.mark.parametrize(
-    "files",
-    [
-        {"tabledoc.yml": "$schema: https://queria-io.github.io/tabledoc/schemas/dataset/v1.json\nname: d\n"},
-        {"tabledoc.yml": DATASET + "name: d\n", "s/a.tabledoc.yml": "$schema: https://queria-io.github.io/tabledoc/schemas/table/v1.json\n"},
-    ],
-)
-def test_moved_schema_urls_are_refused_with_the_new_one(write, files):
-    with pytest.raises(SpecError, match="has moved; write https://tabledoc.queria.io/schemas/"):
         run(write(files))
 
 
@@ -297,16 +225,6 @@ def test_dbt_models(write):
         ],
         "metrics": [{"name": "total", "agg": "sum", "expr": "amount", "description": {"und": "Sum"}}],
     }
-
-
-def test_earlier_config_meta_keys_are_read_as_the_new_ones(write):
-    nodes = manifest(base=model("base", sql="select 1 as id", meta={"listed": False, "keywords": ["a"]}))
-    root = write({"tabledoc.yml": DATASET + "name: d\n", "dbt_project.yml": "name: p\n", "target/manifest.json": nodes})
-    document, report = run(root)
-    assert not report.failed, report.render()
-    table = document["tables"][0]
-    assert (table["hidden"], table["topics"]) == (True, {"und": ["a"]})
-    assert "config.meta.listed is read as hidden" in report.render()
 
 
 def dbt_columns(**columns):
@@ -505,18 +423,6 @@ def test_a_readme_no_longer_found_by_itself_is_a_warning(write):
     )
     _, report = run(root)
     assert codes(report) == ["unlisted-readme", "unlisted-readme"]
-
-
-def test_a_cover_that_is_not_a_path_is_not_an_image(write):
-    root = write(
-        {
-            "queria.yml": "$schema: https://queria.io/schemas/dataset/v1.json\n"
-            + "name: old\ntitle: Old\nlanguage: ja\ncover: 🏦\n",
-        }
-    )
-    document, report = run(root)
-    assert not report.failed, report.render()
-    assert "image" not in document["dataset"]
 
 
 def test_a_source_without_an_id_is_a_finding_not_a_crash(write):
