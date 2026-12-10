@@ -23,7 +23,6 @@ tabledoc は、説明する対象を集めるためにデータベースに接�
 - `tabledoc validate`: 書き手のファイルを検査します
 - `tabledoc load`: 検査してから、説明を DuckLake のカタログのテーブルに書きます ([DuckLake のカタログに書く](/ja/spec/ducklake/load))
 - `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](/ja/spec/ducklake/dump))
-- `tabledoc profile`: DuckLake のカタログのデータを数えて、プロファイルのテーブルに書きます ([データを数える](/ja/spec/ducklake/profile))
 - `tabledoc export --markdown`: 検査してから、テーブルごとに 1 つの Markdown として書き出します ([AI のために Markdown を書き出す](/ja/spec/markdown))
 - `tabledoc export --site`: 検査してから、人と AI が読むデータセットの静的サイトを書き出します ([静的サイトを書き出す](/ja/spec/site))
 

@@ -163,9 +163,9 @@ columns:
     description: databases の db と同じ
 ```
 
-- tabledoc のキーのうち、値が文字列か文字列の一覧のものは、どちらの形でも書けます。たとえば `title`・`title_reading`・`description`・`topics`・`synonyms`・`homepage` と、ライセンス・出典・作成者・`distributions` の `title`・`url` です。一覧はタグから一覧への対応にします
+- データセット・スキーマ・テーブル・列の `title`・`title_reading`・`description`・`topics`・`synonyms` は、どちらの形でも書けます。一覧はタグから一覧への対応にします
 - 何かを指す値と、決まった語彙から選ぶ値は、値を 1 つだけ持ちます。`name`・`repository`・`primary_key`・`entity`・`language`・`$schema`・`issued`・`update_frequency`・`dimension`・`granularity`・`agg`・`expr`・`sql`・`depends_on`・`id`・`roles`・`format`・`hidden`・`image`・`spatial_coverage`・`temporal_coverage` と、`documents` のパスです。言語ごとに変えると、同じテーブル・列・ファイルを指せなくなるためです
-- テーブルには `title`・`title_reading`・`description`・`topics`・`synonyms` をすべての言語で書きます。ほかの文字列 (`homepage`、ライセンス・出典・作成者・`distributions`、metric の `description`) は `language` の言語の値だけを書き、複数の言語で書いたときは警告を出します
+- ほかの文字列は `language` の言語で 1 つだけ書きます。`homepage`、ライセンス・出典・作成者・`distributions` の `title`・`url`、metric の `description` です。ライセンスと出典の名前は、配布元が付けた名前を書きます。対応で書くとエラーです
 - `annotations:` の下のキーは、それぞれの読み手が決めます
 - タグは BCP 47 として検査します。文字列が 1 つも無い対応はエラーです
 - dbt のプロジェクトの yml では、`description` は文字列だけで、`language` の言語として読みます。dbt はそこに対応を受け付けません

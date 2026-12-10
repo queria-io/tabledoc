@@ -166,7 +166,7 @@ class _Entries:
         out: list[Any] = []
         for i in ids:
             entry = self.by_id.get(i, {"id": i})
-            if i in self.written or (self.bare and (set(entry) == {"id"} or entry == licenses.held_as(i))):
+            if i in self.written or (self.bare and (set(entry) == {"id"} or entry == licenses.KNOWN.get(i))):
                 out.append(i)
             else:
                 out.append(entry)

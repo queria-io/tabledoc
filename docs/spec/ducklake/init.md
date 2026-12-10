@@ -26,7 +26,7 @@ columns:
 - `tabledoc.yml` gets `$schema` and `name`. A table file gets `$schema` and `columns`, each with its `name`, in the catalog's order. Types are not written, as in any table file
 - Each table file is at the place that decides its table ([which table](/spec/files#which-table)): in a dbt project, `<model>.tabledoc.yml` beside the file of the model that makes it (the project's models in `target/manifest.json`, `--manifest` changes it); else `<schema>/<table>.tabledoc.yml`, or `<table>.tabledoc.yml` for the `main` schema. A dbt project without a manifest is an error: run `dbt compile` first
 - A file already there is left as it is, so `init` can run again after new tables are made. It writes only the files that are missing, and warns of a file already there that does not describe the table it would be for
-- A table described already, in a table file anywhere under the root or in the older format, gets no file. `tabledoc.yml` is not written when the root has `tabledoc.yml` or `queria.yml`
+- A table described already, in a table file anywhere under the root, gets no file. `tabledoc.yml` is not written when the root has one
 - Two tables that would get the same file, a table file that would be in a folder tabledoc does not read (such as `target/` or a hidden folder), and a table file that tabledoc would read as another table (beside the file of another model, or for a name with `/` in it), are errors, and nothing is written. Models of installed dbt packages are not placed beside their files, which are not under the root
 - In a dbt project, `*.tabledoc.yml` is added to `.dbtignore` when a table file is written under a model path and `.dbtignore` does not list it
 - What `init` wrote passes `tabledoc validate`

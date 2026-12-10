@@ -23,7 +23,6 @@ The `tabledoc` command is the reference implementation.
 - `tabledoc validate`: check the author's files
 - `tabledoc load`: check them and write the description into the tables of a DuckLake catalog ([Writing into a DuckLake catalog](/spec/ducklake/load))
 - `tabledoc dump`: write the files of the description a catalog holds ([Writing the files from a catalog](/spec/ducklake/dump))
-- `tabledoc profile`: count the data of a DuckLake catalog into the profile tables ([Counting the data](/spec/ducklake/profile))
 - `tabledoc export --markdown`: check them and write them as Markdown, one file per table ([Writing Markdown for AI](/spec/markdown))
 - `tabledoc export --site`: check them and write a static site of the dataset, for people and AI ([Writing a static site](/spec/site))
 

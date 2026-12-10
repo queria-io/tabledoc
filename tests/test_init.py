@@ -101,17 +101,6 @@ def test_init_from_the_command_line(lake, tmp_path, capsys):
     assert "wrote 4 files" in capsys.readouterr().err
 
 
-def test_init_leaves_the_older_format_as_it_is(lake, write):
-    catalog, _ = lake(LAKE)
-    root = write(
-        {
-            "queria.yml": "$schema: https://queria.io/schemas/dataset/v1.json\nname: shop\n",
-            "sales/orders.md": "---\n$schema: https://queria.io/schemas/table/v1.json\ntable: sales.orders\ntitle: Orders\n---\n",
-        }
-    )
-    assert init(Start(catalog, root)).files == ["notes.tabledoc.yml", "sales/recent.tabledoc.yml"]
-
-
 def test_init_refuses_two_tables_in_one_file(lake, write):
     catalog, _ = lake(LAKE)
     model = {

@@ -18,10 +18,8 @@ a part that does not apply is `''`, so the dataset's rows have all three `''`.
     table_dependencies  the tables each table's SQL reads
     files               the documents and what they link to
 
-`table_profiles`, `column_profiles` and `column_values` are part of the format too
-(`PROFILES`), written by `tabledoc profile`, not by `tabledoc load`. They are ordinary tables of
-the catalog, versioned with the data. FDL does not know what they mean;
-`files.sha256` is declared to it as an asset column.
+They are ordinary tables of the catalog, versioned with the data. FDL does not
+know what they mean; `files.sha256` is declared to it as an asset column.
 """
 
 from __future__ import annotations
@@ -79,17 +77,6 @@ TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
     "files": ({"path": _V, "sha256": _V, "bytes": "BIGINT", "media_type": _V}, ("path",)),
 }
 
-#: The optional profile tables: computed from the data by `tabledoc profile`, never merged, and not written by load.
-#: They hold what an FDL profile holds, under the same names.
-PROFILES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
-    "table_profiles": ({**_ON, "rows": "BIGINT"}, tuple(_ON)),
-    "column_profiles": (
-        {**_WHERE, "null_count": "BIGINT", "distinct_count": "BIGINT", "min": _V, "max": _V},
-        _AT,
-    ),
-    "column_values": ({**_WHERE, "value": _V, "count": "BIGINT"}, (*_AT, "value")),
-}
-
 #: The keys of the `dataset` table.
 DATASET_KEYS = (
     "name",
@@ -124,31 +111,9 @@ def _text(value: Any) -> str | None:
     return None if value is None or value == "" else str(value)
 
 
-def _entry(entry: dict[str, Any], keys: tuple[str, ...], language: str) -> dict[str, Any]:
-    """``keys`` of a license, source or contributor, each text in ``language`` alone."""
-    return {k: languages.one(entry[k], language) for k in keys if _present(entry.get(k))}
-
-
-def several(description: Description) -> list[str]:
-    """Where text written in more than one language goes into a table that holds one value:
-    only the one in `language` is written. As ``<where>: <key>``."""
-    found = []
-
-    def look(where: str, record: dict[str, Any]) -> None:
-        if languages.several(record.get("homepage")):
-            found.append(f"{where}: homepage")
-        for key in languages.LISTS:
-            for e in record.get(key) or []:
-                if isinstance(e, dict):
-                    found.extend(f"{where}: {key}.{k}" for k, v in e.items() if languages.several(v))
-        for m in record.get("metrics") or []:
-            if languages.several(m.get("description")):
-                found.append(f"{where}: metrics.{m.get('name')}.description")
-
-    look("dataset", description.dataset)
-    for t in description.tables:
-        look(f"{t['schema']}.{t['name']}", t)
-    return found
+def _entry(entry: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
+    """``keys`` of a license, source, contributor, distribution or metric that are written."""
+    return {k: entry[k] for k in keys if _present(entry.get(k))}
 
 
 def fold(*names: str) -> tuple[str, ...]:
@@ -313,7 +278,7 @@ def rows(
                 "schema_name": on[0],
                 "table_name": on[1],
                 "metric_name": m["name"],
-                **_entry({**m, "description": m.get("description")}, ("agg", "expr", "description"), language),
+                **_entry({**m, "description": m.get("description")}, ("agg", "expr", "description")),
             }
             for m in t.get("metrics") or []
         ]
@@ -327,7 +292,6 @@ def rows(
     coverage = dataset.get("temporal_coverage") or {}
     values = {
         **{k: dataset.get(k) for k in DATASET_KEYS},
-        "homepage": languages.one(dataset.get("homepage"), language),
         "temporal_start": _text(coverage.get("start")),
         "temporal_end": _text(coverage.get("end")),
     }
@@ -342,20 +306,20 @@ def rows(
     records = [dataset, *description.tables]
     licenses = {e["id"]: e for r in records for e in r.get("licenses") or []}
     found["licenses"] = [
-        {"id": i, **_entry(e, ("url", "title", "commercial_use", "share_alike", "attribution_required"), language)}
+        {"id": i, **_entry(e, ("url", "title", "commercial_use", "share_alike", "attribution_required"))}
         for i, e in sorted(licenses.items())
     ]
     sources = {e["id"]: e for r in records for e in r.get("sources") or []}
-    found["sources"] = [{"id": i, **_entry(e, ("title", "url"), language)} for i, e in sorted(sources.items())]
+    found["sources"] = [{"id": i, **_entry(e, ("title", "url"))} for i, e in sorted(sources.items())]
     contributors = dataset.get("contributors") or []
     found["contributors"] = [
-        {"id": c["id"], **_entry(c, ("title", "url"), language), "position": i} for i, c in enumerate(contributors)
+        {"id": c["id"], **_entry(c, ("title", "url")), "position": i} for i, c in enumerate(contributors)
     ]
     found["contributor_roles"] = [
         {"contributor_id": c["id"], "role": r} for c in contributors for r in dict.fromkeys(c.get("roles") or [])
     ]
     found["distributions"] = [
-        {"id": d["id"], **_entry(d, ("title", "url", "format"), language), "position": i}
+        {"id": d["id"], **_entry(d, ("title", "url", "format")), "position": i}
         for i, d in enumerate(dataset.get("distributions") or [])
     ]
     found["files"] = [f.entry() for f in description.files]
@@ -544,7 +508,7 @@ def write(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
     Rows are added, changed and removed by their primary key, so a version
     changes only the cells that differ, and merges with others' changes by them.
     The tables an earlier tabledoc wrote and this one does not (`texts`) are dropped;
-    any other table of ``schema``, the profile tables among them, is left as it is.
+    any other table of ``schema`` is left as it is.
     """
     con.execute("BEGIN")
     try:
@@ -558,21 +522,6 @@ def write(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
         ).fetchall():
             if table.lower() in _EARLIER:
                 con.execute(f"DROP TABLE {catalog}.{quote(schema)}.{quote(table)}")
-    except BaseException:
-        con.execute("ROLLBACK")
-        raise
-    con.execute("COMMIT")
-
-
-def write_profiles(con: Any, catalog: str, found: Rows, schema: str = SCHEMA) -> None:
-    """Make the profile tables of ``schema`` in ``catalog`` hold ``found`` and no other rows, in one
-    transaction, by their primary key as `write` does. The other tables are left as they are."""
-    con.execute("BEGIN")
-    try:
-        con.execute(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{quote(schema)}")
-        with tempfile.TemporaryDirectory(prefix="tabledoc-") as tmp:
-            for table, (columns, key) in PROFILES.items():
-                _write_table(con, catalog, schema, table, columns, key, found.get(table) or [], Path(tmp))
     except BaseException:
         con.execute("ROLLBACK")
         raise

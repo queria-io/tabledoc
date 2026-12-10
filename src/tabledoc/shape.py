@@ -1,6 +1,6 @@
 """Records as a Description holds them, from what an author wrote.
 
-Every reader of a description (table files, the older formats, dbt) turns it
+Every reader of a description (table files, dbt) turns it
 into a record in the table file's form first; the functions here turn that
 form into one. Keys come out in a fixed order, so the
 same input gives the same records.

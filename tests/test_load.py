@@ -294,7 +294,7 @@ def test_text_in_more_than_one_language_is_a_row_for_each(write, catalog):
     (root / "tabledoc.yml").write_text(
         DATASET
         + "name: shop\nlanguage: ja\ntitle: {ja: 店, en: Shop}\ntopics: {ja: [小売], en: [retail]}\n"
-        + "homepage: {ja: https://example.jp, en: https://example.com}\n"
+        + "homepage: https://example.jp\n"
     )
     (root / "sales" / "orders.tabledoc.yml").write_text(
         TABLE + "title: 注文\ncolumns: [{name: id, title: {ja: ID, en: Order ID}}]\n", encoding="utf-8"
@@ -311,7 +311,17 @@ def test_text_in_more_than_one_language_is_a_row_for_each(write, catalog):
     ]
     assert held(catalog, "topics", "language", "topic") == [("en", "retail"), ("ja", "小売")]
     assert held(catalog, "dataset", "key", "value") == [("homepage", "https://example.jp"), ("language", "ja"), ("name", "shop")]
-    assert [f.code for f in report.findings] == ["one-language"]
+    assert report.findings == []
+
+
+def test_names_of_licenses_sources_and_contributors_are_in_one_language(write, catalog):
+    root = project(write)
+    (root / "tabledoc.yml").write_text(
+        DATASET + "name: shop\nlanguage: ja\nsources: [{id: s, title: {ja: 店, en: Shop}}]\n", encoding="utf-8"
+    )
+    report = Report()
+    assert run(root, catalog, report) is None
+    assert [f.code for f in report.findings] == ["schema-violation"]
 
 
 def test_a_value_the_table_cannot_hold_is_an_error(write, catalog):

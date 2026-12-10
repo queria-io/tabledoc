@@ -5,7 +5,7 @@ sidebar:
 description: "What tabledoc.read returns."
 ---
 
-Programs that send the description somewhere, or turn it into another format, read it with `tabledoc.read`. It checks the files as `validate` does and returns the description with the older formats read as today's.
+Programs that send the description somewhere, or turn it into another format, read it with `tabledoc.read`. It checks the files as `validate` does and returns the description.
 
 ```python
 from pathlib import Path
@@ -26,7 +26,7 @@ d.content(d.files[0])  # the bytes of that file
 ```
 
 - `source` is the Git working copy: `repository` is the `origin` remote as an https URL (without credentials or `.git`), `commit` is HEAD, `path` goes from the repository's root to the folder of `tabledoc.yml`, and `dirty` says whether there were changes not committed. It is None outside Git, or with `Options(with_source=False)`
-- Documents are referred to by their [paths in the dataset](/spec/documents#paths-in-the-dataset). `files` lists every file whose content is meant to go with the description (the documents and what they link to) with that path, its sha256, size and media type, and `local`, its path under the root. Each `documents`, `schemas[].documents` included, lists paths in `files`; the one whose name is `README.md` is the guide. `content` gives what goes into the dataset for a file: its bytes, a Markdown document with its links rewritten, and for an older-format Markdown table file, the text without its front matter
+- Documents are referred to by their [paths in the dataset](/spec/documents#paths-in-the-dataset). `files` lists every file whose content is meant to go with the description (the documents and what they link to) with that path, its sha256, size and media type, and `local`, its path under the root. Each `documents`, `schemas[].documents` included, lists paths in `files`; the one whose name is `README.md` is the guide. `content` gives what goes into the dataset for a file: its bytes, or a Markdown document with its links rewritten
 - Licenses and sources written by their `id` alone come out as the entry that defines them
 - Tables are sorted by `schema`, then `name`, and keys come in a fixed order. The same files give the same records
 - The structure (types, nullability, row counts, whether a table is a view) is not in it

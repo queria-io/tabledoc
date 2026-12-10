@@ -31,17 +31,9 @@ JOIN lake._tabledoc.descriptions d USING (schema_name, table_name)
 WHERE d.column_name = '';
 ```
 
-## Count the data
-
-`tabledoc profile` counts rows, nulls, distinct values and the most common values into three more tables, for readers that search by them.
-
-```bash
-tabledoc profile --ducklake lake.sqlite
-```
-
 ## With FDL
 
-With [FDL](https://fdl.queria.io), `load` writes into the working metadata `fdl clone` makes, and `fdl commit` makes a version that holds the data and its description together. `load` also declares each table's primary key and asset columns to FDL. fdl writes the profiles of each version, so `tabledoc profile` is not used.
+With [FDL](https://fdl.queria.io), `load` writes into the working metadata `fdl clone` makes, and `fdl commit` makes a version that holds the data and its description together. `load` also declares each table's primary key and asset columns to FDL.
 
 ```bash
 tabledoc load --ducklake work.sqlite --out build/assets
