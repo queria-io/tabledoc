@@ -1,6 +1,55 @@
 # CHANGELOG
 
 
+## v0.14.0 (2026-12-10)
+
+### Features
+
+- Drop the older format and the profile tables, one language for names
+  ([#34](https://github.com/queria-io/tabledoc/pull/34),
+  [`aaf276a`](https://github.com/queria-io/tabledoc/commit/aaf276ae2aef44853993f8bdf85f737fb7127c24))
+
+* feat!: stop reading the older format (queria.yml, Markdown front matter, earlier config.meta keys)
+
+BREAKING CHANGE: queria.yml, Markdown table files with https://queria.io/schemas/ front matter,
+  config.meta docs/listed/keywords and the schemas/legacy/ JSON Schemas are no longer read or
+  served.
+
+* feat!: remove tabledoc profile and the profile tables
+
+What was counted in the data is not the description; the data store holds it (with FDL, each
+  version's profiles).
+
+BREAKING CHANGE: tabledoc profile and the tables table_profiles, column_profiles and column_values
+  are gone.
+
+* feat!: write homepage, the names of licenses, sources, contributors and distributions, and a
+  metric's description in one language
+
+The tables hold one value for them, so a map written in the files was dropped with a warning. Only
+  the titles, readings, descriptions, topics and synonyms of the dataset, its schemas, tables and
+  columns take more than one language.
+
+BREAKING CHANGE: a map from a language to text is an error for these keys, and tabledoc.read returns
+  them as the text alone.
+
+* docs: fix v1 of the format
+
+* Revert "docs: fix v1 of the format"
+
+This reverts commit 6432b222d05f4dbb0045c46cc307bb4dd32f3459.
+
+### Breaking Changes
+
+- Queria.yml, Markdown table files with https://queria.io/schemas/ front matter, config.meta
+  docs/listed/keywords and the schemas/legacy/ JSON Schemas are no longer read or served.
+
+- Tabledoc profile and the tables table_profiles, column_profiles and column_values are gone.
+
+- A map from a language to text is an error for these keys, and tabledoc.read returns them as the
+  text alone.
+
+
 ## v0.13.0 (2026-11-29)
 
 ### Features
