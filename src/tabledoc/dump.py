@@ -93,7 +93,7 @@ def fetch(base: str, sha256: str, size: int | None = None) -> bytes:
     except OSError as exc:
         raise SpecError(f"cannot read {location}: {exc}") from exc
     if limit >= 0 and len(body) != size:
-        raise SpecError(f"{location} is not the {size} bytes the files table gives for {sha256}")
+        raise SpecError(f"{location} does not hold the file whose sha256 is {sha256}: it is not {size} bytes")
     if hashlib.sha256(body).hexdigest() != sha256:
         raise SpecError(f"{location} does not hold the file whose sha256 is {sha256}")
     return body
