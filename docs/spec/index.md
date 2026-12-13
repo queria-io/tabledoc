@@ -1,9 +1,11 @@
 ---
-title: Specification (v1)
+title: Specification (v1, draft)
 sidebar:
   label: Overview
 description: "The vocabulary for describing a dataset, the files it is written in, and what the tabledoc CLI does with them."
 ---
+
+This is a draft. `v1` is not fixed yet, so its keys and the values they take may still change from one release of tabledoc to the next; [the changelog](https://github.com/queria-io/tabledoc/blob/main/CHANGELOG.md) says what changed. `v1` is fixed with tabledoc 1.0.0. Until then, pin the version of tabledoc a project uses.
 
 tabledoc is a convention for describing a dataset to people and AI: what each table and column means, its licenses, sources and contributors, and the guides that go with it. An author writes the description in files, YAML and Markdown, kept in Git next to the code that builds the data ([Files](/spec/files)). In a dbt project, part of it comes from dbt ([dbt projects](/spec/dbt)).
 
@@ -35,5 +37,5 @@ The specification has two parts.
 ## $schema and versions
 
 - tabledoc ships its JSON Schemas and serves them at `https://tabledoc.queria.io/schemas/<kind>/v<n>.json`. The kinds are `dataset` and `table`, which authors write, and `description`, which `tabledoc export --json` writes
-- Adding keys keeps the version. Until `v1` is fixed, its keys may still be renamed or removed; tabledoc then reads only the keys of this page. Once it is fixed, changing what a key means, or removing one, makes `v2`, and tabledoc reads both for a while
+- Adding keys keeps the version. Until `v1` is fixed with tabledoc 1.0.0, its keys may still be renamed or removed, and the values they take narrowed; tabledoc then reads only the keys of this page. Once it is fixed, changing what a key means, or removing one, makes `v2`, and tabledoc reads both for a while
 - A file with a `$schema` this tabledoc does not know is refused, with a request to upgrade tabledoc

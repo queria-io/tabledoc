@@ -70,7 +70,7 @@ In a dbt project, run `dbt compile` first, and write `tabledoc.yml` next to `dbt
 
 ## Specification
 
-The documentation and the specification are at [tabledoc.queria.io](https://tabledoc.queria.io) (source: [docs/spec/](docs/spec)). The JSON Schemas are in [src/tabledoc/schemas](src/tabledoc/schemas) and served at `https://tabledoc.queria.io/schemas/`.
+The documentation and the specification are at [tabledoc.queria.io](https://tabledoc.queria.io) (source: [docs/spec/](docs/spec)). The specification is a draft until tabledoc 1.0.0 fixes `v1`. The JSON Schemas are in [src/tabledoc/schemas](src/tabledoc/schemas) and served at `https://tabledoc.queria.io/schemas/`.
 
 ## License
 

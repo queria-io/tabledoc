@@ -1,9 +1,11 @@
 ---
-title: 仕様 (v1)
+title: 仕様 (v1、draft)
 sidebar:
   label: 概要
 description: "データセットを説明する語彙と、それを書くファイル、tabledoc の CLI の動作を定めます。"
 ---
+
+この仕様は draft です。`v1` はまだ固定していないので、キーとその値の決まりは tabledoc のリリースごとに変わることがあります。何が変わったかは[変更履歴](https://github.com/queria-io/tabledoc/blob/main/CHANGELOG.md)に書きます。`v1` は tabledoc 1.0.0 で固定します。それまでは、プロジェクトで使う tabledoc のバージョンを固定してください。
 
 tabledoc は、データセットを人と AI に向けて説明するための規約です。各テーブルと列の意味、ライセンス・出典・作成者、一緒に読むガイドを書きます。書き手は説明を YAML と Markdown のファイルに書き、データを作るコードと一緒に Git で管理します ([ファイル](/ja/spec/files))。dbt のプロジェクトでは、説明の一部を dbt から読みます ([dbt のプロジェクト](/ja/spec/dbt))。
 
@@ -35,5 +37,5 @@ tabledoc は、説明する対象を集めるためにデータベースに接�
 ## $schema とバージョン
 
 - JSON Schema は tabledoc に同梱し、`https://tabledoc.queria.io/schemas/<種類>/v<n>.json` で配ります。種類は、書き手が書く `dataset` と `table`、`tabledoc export --json` が書く `description` です
-- キーを追加するだけなら同じバージョンのままです。`v1` を固定するまでは、キーの名前を変えたり消したりすることがあります。そのとき tabledoc はこのページのキーだけを読みます。固定した後は、キーの意味を変える・消すときに `v2` にし、tabledoc はしばらく両方を読みます
+- キーを追加するだけなら同じバージョンのままです。tabledoc 1.0.0 で `v1` を固定するまでは、キーの名前を変えたり消したり、値の決まりを狭めたりすることがあります。そのとき tabledoc はこのページのキーだけを読みます。固定した後は、キーの意味を変える・消すときに `v2` にし、tabledoc はしばらく両方を読みます
 - 知らない `$schema` のファイルは断り、tabledoc を上げるよう伝えます
