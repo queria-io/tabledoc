@@ -194,5 +194,12 @@
     "commercial_use": true,
     "share_alike": false,
     "attribution_required": true
+  },
+  "AU-OPEN-GNAF": {
+    "url": "https://data.gov.au/data/dataset/19432f89-dc3a-4ef3-b943-5326ef1dbecc/resource/09f74802-08b1-4214-a6ea-3591b2753d30/download/20160226-eula-open-g-naf.pdf",
+    "title": "Open G-NAF End User Licence Agreement",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
   }
 }

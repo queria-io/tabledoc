@@ -11,6 +11,6 @@ def test_every_known_license_has_its_url_title_and_terms():
 
 
 def test_government_licenses_outside_japan_are_known():
-    for id_ in ("CC-BY-3.0-AU", "OGL-UK-3.0", "OGL-Canada-2.0", "etalab-2.0", "DL-DE-BY-2.0", "DL-DE-ZERO-2.0", "OGDL-Taiwan-1.0"):
+    for id_ in ("CC-BY-3.0-AU", "OGL-UK-3.0", "OGL-Canada-2.0", "etalab-2.0", "DL-DE-BY-2.0", "DL-DE-ZERO-2.0", "OGDL-Taiwan-1.0", "AU-OPEN-GNAF"):
         assert licenses.known({"id": id_}), id_
     assert licenses.known({"id": "DL-DE-ZERO-2.0"})["attribution_required"] is False

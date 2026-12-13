@@ -78,3 +78,61 @@ A corporate number of Japan. [National Tax Agency](https://www.houjin-bangou.nta
 | Digits | Starts with | Form |
 | --- | --- | --- |
 | 13 | | Corporate number |
+
+## au.state
+
+A state or territory of Australia, in the [Australian Statistical Geography Standard (ASGS)](https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026) of the Australian Bureau of Statistics (ABS).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 1 | | State or territory code: `1` New South Wales to `8` Australian Capital Territory, `9` Other Territories |
+
+The ASGS codes below `au.state` nest: each starts with the code of the level above it. The ABS revises the areas every five years (Edition 3 for 2021, Edition 4 for 2026), and a code can mean another area in another edition, so join codes of the same edition.
+
+## au.sa4
+
+A Statistical Area Level 4 of Australia (ASGS).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 3 | | SA4 code: the state code and two digits |
+
+## au.sa3
+
+A Statistical Area Level 3 of Australia (ASGS).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 5 | | SA3 code: the SA4 code and two digits |
+
+## au.sa2
+
+A Statistical Area Level 2 of Australia (ASGS).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 9 | | SA2 code: the SA3 code and four digits |
+
+## au.sa1
+
+A Statistical Area Level 1 of Australia (ASGS), the smallest area of most census tables.
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 11 | | SA1 code: the SA2 code and two digits |
+
+## au.mb
+
+A Mesh Block of Australia (ASGS), the smallest area of the ABS. Each Mesh Block lies in one SA1, but its code does not start with the SA1 code: the ABS's allocation file gives the SA1 of each Mesh Block.
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 11 | | Mesh Block code: the state code and ten digits |
+
+## au.postal_code
+
+A postcode of Australia. [Australia Post](https://auspost.com.au/).
+
+| Digits | Starts with | Form |
+| --- | --- | --- |
+| 4 | | Postcode |
