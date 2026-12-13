@@ -66,7 +66,7 @@ documents:
 | `$schema` | yes | The format and its version |
 | `name` | yes | The dataset's name: `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
 | `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, `language`, `issued`, `update_frequency` | | `title_reading` is how the title is read (its kana in Japanese, say); `synonyms` are other names people search for it by; `homepage` is the dataset's web page, other than its repository (left out when it has none); `language` is a BCP 47 tag, the language of the text written without one ([languages](/spec/files#languages)); `issued` is `YYYY-MM-DD`; `update_frequency` is `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` or `irregular` |
-| `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. `tabledoc load` takes Git's `origin` when it is left out |
+| `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. When it is left out, a writer of the tables may take it from Git ([load](/spec/ducklake/load) takes `origin`) |
 | `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
 | `image` | | The path of an image that stands for the dataset. It is sent with the documents and keeps its path under the root |
 | `schemas` | | `name`, `title`, `title_reading`, `description`, `topics`, `synonyms`, `documents` (the schema's documents) |
@@ -120,7 +120,7 @@ Types, nullability and row counts are not written. The data store holds the stru
 - The name and place decide: `<schema>/<table>.tabledoc.yml` describes `<schema>.<table>`. A file directly under the root is in the `main` schema
 - In a dbt project, `<model>.tabledoc.yml` next to the model's file (`<model>.sql`, or `<model>.py` for a Python model) describes that model's table, named by the model's `schema` and `alias`. A table file there with no model beside it is an error
 - A table file anywhere else, or a `name` other than the file name, is an error
-- dbt parses every yml under its model paths, and a table file's `sources` is not what dbt's `sources:` is. A dbt project with table files lists `*.tabledoc.yml` in `.dbtignore`; without it, tabledoc gives an error
+- dbt parses every yml under its model paths, and a table file's `sources` is not what dbt's `sources:` is. A dbt project with table files lists `*.tabledoc.yml` in `.dbtignore`; without it is an error
 
 ## Licenses, sources and contributors
 

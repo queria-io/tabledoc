@@ -5,7 +5,7 @@ sidebar:
 description: "The tables of the schema _tabledoc that hold the description in a DuckLake catalog, grouped by role."
 ---
 
-The description as tables: those of one schema, `_tabledoc`, in the DuckLake catalog that holds the data. `tabledoc load` writes them, and `tabledoc dump` writes the files back from them. They are in third normal form: every cell holds one value (no lists, structs or JSON), and each fact is in one row of one table.
+The description as tables: those of one schema, `_tabledoc`, in the DuckLake catalog that holds the data. In tabledoc, [load](/spec/ducklake/load) writes them, and [dump](/spec/ducklake/dump) writes the files back from them. They are in third normal form: every cell holds one value (no lists, structs or JSON), and each fact is in one row of one table.
 
 - `schema_name`, `table_name` and `column_name` name what a row is about. A part that does not apply is `''`: a row about the dataset has all three `''`, a row about a schema has `table_name` and `column_name` `''`, and a row about a table has `column_name` `''`
 - A column that refers to a row of another table is named `<the other table, singular>_<its key>`: `license_id`, `source_id`, `contributor_id`
