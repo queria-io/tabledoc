@@ -10,6 +10,7 @@ tabledoc makes a dataset's tables readable by people and AI. It takes what dbt a
 - Semantics (identifiers, dimensions, metrics) follow dbt's semantic layer
 - In a dbt project, descriptions, SQL and lineage come from `target/manifest.json`
 - From Python, `tabledoc.read` returns the checked description, with the guides and the files they link to by path and sha256
+- `tabledoc export --json <file>` writes the description as one JSON document, with a JSON Schema, for other programs to read
 - `tabledoc export --markdown <folder>` writes one Markdown file per table (columns, semantics, primary key, lineage, SQL and the guide) and one for the dataset that lists them, for AI assistants and people to read
 - `tabledoc export --site <folder>` writes a static site of the dataset: an HTML page next to each of those Markdown files, `llms.txt` and a search index
 - The same description has a second form: the tables of the schema `_tabledoc`, in third normal form, which any SQL database can hold next to the data. `tabledoc load` writes them into a DuckLake catalog, where they are versioned with the data (by [FDL](https://fdl.queria.io), say), and `tabledoc dump` writes the files back from them

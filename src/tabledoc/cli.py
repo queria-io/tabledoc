@@ -12,7 +12,7 @@ from .description import Options, read
 from .dump import Source, dump
 from .init import Start, init
 from .load import Target, load
-from . import markdown, site
+from . import document, markdown, site
 from .report import Level, Report, SpecError
 
 
@@ -54,12 +54,14 @@ def parser() -> argparse.ArgumentParser:
     d.add_argument("--files", default=None, help="where the files are, as <files>/<sha256> (default: the repository's assets)")
     d.add_argument("--name", default=None, help="the dataset's name (default: the repository's)")
     d.add_argument("--force", action="store_true", help="replace the files already there")
-    e = commands.add_parser("export", help="check the description and write it as Markdown or as a static site")
+    e = commands.add_parser("export", help="check the description and write it as JSON, as Markdown or as a static site")
     _common(e)
     to = e.add_mutually_exclusive_group(required=True)
+    to.add_argument("--json", type=Path, help="the file to write the description into as JSON (- for standard output)")
     to.add_argument("--markdown", type=Path, help="the folder to write the Markdown into, one file per table")
     to.add_argument("--site", type=Path, help="the folder to write the static site into")
     e.add_argument("--force", action="store_true", help="replace the files already there")
+    e.add_argument("--no-source", action="store_true", help="with --json, leave out where the description came from (Git)")
     return p
 
 
@@ -104,16 +106,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {len(written)} files in {args.out}", file=sys.stderr)
         return 0
     report = Report()
-    options = Options(args.root, args.manifest, args.profiles, with_source=args.command == "load")
+    with_source = args.command == "load" or (args.command == "export" and args.json is not None and not args.no_source)
+    options = Options(args.root, args.manifest, args.profiles, with_source=with_source)
     try:
         if args.command == "validate":
             read(options, report)
         elif args.command == "export":
             described = read(options, report)
             if not (report.failed or (args.strict and report.of(Level.WARNING))):
-                out, writer = (args.site, site.export) if args.site else (args.markdown, markdown.export)
-                written = writer(described, out, force=args.force)
-                print(f"wrote {len(written)} files in {out}", file=sys.stderr)
+                if args.json is not None:
+                    document.export(described, args.json, force=args.force)
+                    if str(args.json) != document.STDOUT:
+                        print(f"wrote {args.json}", file=sys.stderr)
+                else:
+                    out, writer = (args.site, site.export) if args.site else (args.markdown, markdown.export)
+                    written = writer(described, out, force=args.force)
+                    print(f"wrote {len(written)} files in {out}", file=sys.stderr)
         else:
             catalog = _catalog(args.ducklake)
             data = args.data_path or os.environ.get("FDL_DATA_PATH")

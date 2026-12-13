@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabledoc.queria.io/schemas/description/v1.json",
+  "title": "tabledoc description (tabledoc export --json)",
+  "description": "A dataset's description as tabledoc reads it, for other programs: what tabledoc.read returns and tabledoc export --json writes. Text people read is always a map from a BCP 47 tag to the text, licenses and sources are whole entries, and documents are named by their paths in the dataset. Keys with no value are left out.",
+  "type": "object",
+  "required": ["$schema", "dataset", "schemas", "tables", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "https://tabledoc.queria.io/schemas/description/v1.json" },
+    "dataset": { "$ref": "#/$defs/dataset" },
+    "schemas": { "type": "array", "items": { "$ref": "#/$defs/schema" }, "description": "The schemas that have a title, a description or documents, in the order written." },
+    "tables": { "type": "array", "items": { "$ref": "#/$defs/table" }, "description": "Sorted by schema, then name." },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/file" }, "description": "Every file whose content goes with the description: the documents, the image and what they link to. Sorted by path." },
+    "source": { "$ref": "#/$defs/source" },
+    "dependencies": {
+      "type": "object",
+      "description": "The other datasets the SQL reads, by the name it reads them under.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["url"],
+        "additionalProperties": false,
+        "properties": { "url": { "type": "string", "minLength": 1 } }
+      }
+    }
+  },
+  "$defs": {
+    "tag": { "type": "string", "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$", "description": "A BCP 47 language tag; und when the dataset has no language." },
+    "text": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/tag" },
+      "additionalProperties": { "type": "string" },
+      "description": "Text by the language it is in."
+    },
+    "texts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/tag" },
+      "additionalProperties": { "type": "array", "items": { "type": "string" } },
+      "description": "Lists of text by the language they are in."
+    },
+    "strings": { "type": "array", "items": { "type": "string" } },
+    "path": { "type": "string", "minLength": 1, "description": "A path in the dataset, with / between folders." },
+    "paths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+    "documents": { "$ref": "#/$defs/paths", "description": "Paths in files. The one whose name is README.md, first when there is one, is the guide." },
+    "annotations": { "type": "object", "additionalProperties": { "type": "object" }, "description": "Keys for other readers, by the reader's name, as written." },
+    "license": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "url": { "type": "string" },
+        "title": { "type": "string" },
+        "commercial_use": { "type": "boolean" },
+        "share_alike": { "type": "boolean" },
+        "attribution_required": { "type": "boolean" }
+      }
+    },
+    "source_entry": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "url": { "type": "string" } }
+    },
+    "contributor": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "roles": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "required": ["id", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "url": { "type": "string", "minLength": 1 },
+        "format": { "type": "string" }
+      }
+    },
+    "temporalCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "start": { "type": ["string", "integer", "null"] }, "end": { "type": ["string", "integer", "null"] } }
+    },
+    "spatialCoverage": { "$ref": "#/$defs/strings" },
+    "dataset": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" },
+        "title": { "$ref": "#/$defs/text" },
+        "title_reading": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "topics": { "$ref": "#/$defs/texts" },
+        "synonyms": { "$ref": "#/$defs/texts" },
+        "homepage": { "type": "string" },
+        "repository": { "type": "string" },
+        "language": { "type": "string", "description": "The language of the text written without one, as written." },
+        "issued": { "type": "string" },
+        "update_frequency": { "enum": ["continuous", "daily", "weekly", "monthly", "quarterly", "yearly", "irregular"] },
+        "licenses": { "type": "array", "items": { "$ref": "#/$defs/license" } },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/source_entry" } },
+        "contributors": { "type": "array", "items": { "$ref": "#/$defs/contributor" } },
+        "distributions": { "type": "array", "items": { "$ref": "#/$defs/distribution" } },
+        "temporal_coverage": { "$ref": "#/$defs/temporalCoverage" },
+        "spatial_coverage": { "$ref": "#/$defs/spatialCoverage" },
+        "image": { "$ref": "#/$defs/path" },
+        "documents": { "$ref": "#/$defs/documents" },
+        "annotations": { "$ref": "#/$defs/annotations" }
+      }
+    },
+    "schema": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/text" },
+        "title_reading": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "topics": { "$ref": "#/$defs/texts" },
+        "synonyms": { "$ref": "#/$defs/texts" },
+        "documents": { "$ref": "#/$defs/documents" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["schema", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/text" },
+        "title_reading": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "topics": { "$ref": "#/$defs/texts" },
+        "synonyms": { "$ref": "#/$defs/texts" },
+        "hidden": { "type": "boolean" },
+        "primary_key": { "$ref": "#/$defs/strings" },
+        "licenses": { "type": "array", "items": { "$ref": "#/$defs/license" } },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/source_entry" } },
+        "temporal_coverage": { "$ref": "#/$defs/temporalCoverage" },
+        "spatial_coverage": { "$ref": "#/$defs/spatialCoverage" },
+        "materialized": { "type": "string", "description": "How dbt builds the table: table, view or incremental. Only for a dbt model." },
+        "sql": { "type": "string" },
+        "depends_on": { "$ref": "#/$defs/strings", "description": "The tables the SQL reads: schema.table in this dataset, or <dependency>.schema.table in another." },
+        "source_path": { "type": "string", "description": "The path of the model's file in the dbt project. Only for a dbt model." },
+        "documents": { "$ref": "#/$defs/documents" },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/column" } },
+        "metrics": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
+        "annotations": { "$ref": "#/$defs/annotations" }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/text" },
+        "title_reading": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "topics": { "$ref": "#/$defs/texts" },
+        "synonyms": { "$ref": "#/$defs/texts" },
+        "asset": { "type": "boolean" },
+        "entity": { "type": "string" },
+        "dimension": { "enum": ["categorical", "time"] },
+        "granularity": { "type": "string" },
+        "annotations": { "$ref": "#/$defs/annotations" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "agg": { "type": "string" },
+        "expr": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "sha256", "bytes", "media_type"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "media_type": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["commit", "path", "dirty"],
+      "additionalProperties": false,
+      "description": "The Git working copy the description was read from. Left out outside Git.",
+      "properties": {
+        "repository": { "type": "string", "description": "The origin remote as an https URL." },
+        "commit": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "description": "From the repository's root to the folder of tabledoc.yml; empty at the root." },
+        "dirty": { "type": "boolean", "description": "Whether there were changes not committed." }
+      }
+    }
+  }
+}
