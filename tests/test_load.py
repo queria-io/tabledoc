@@ -261,7 +261,7 @@ def test_a_column_not_in_the_catalog_is_an_error(write, catalog):
     (root / "sales" / "extra.tabledoc.yml").write_text(TABLE + "primary_key: [z]\ncolumns: [{name: y}]\n", encoding="utf-8")
     report = Report()
     assert run(root, catalog, report) is None
-    assert [f.code for f in report.findings] == ["column-missing", "column-missing"]
+    assert [f.code for f in report.findings] == ["key-not-listed", "column-missing", "column-missing"]
 
 
 def test_refuses_a_folder_it_did_not_write(write, catalog, tmp_path):
