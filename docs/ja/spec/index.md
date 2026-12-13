@@ -18,17 +18,19 @@ tabledoc は、説明する対象を集めるためにデータベースに接�
 
 `tabledoc` コマンドは参照実装です。
 
-## コマンド
+## 仕様が定めるもの
 
-- `tabledoc init`: DuckLake のカタログのテーブルと列から、書き手が書き始めるファイルを作ります ([カタログからファイルのひな形を作る](/ja/spec/ducklake/init))
-- `tabledoc validate`: 書き手のファイルを検査します
-- `tabledoc load`: 検査してから、説明を DuckLake のカタログのテーブルに書きます ([DuckLake のカタログに書く](/ja/spec/ducklake/load))
-- `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](/ja/spec/ducklake/dump))
-- `tabledoc export --json`: 検査してから、説明を 1 つの JSON として書き出します ([JSON で読む](/ja/spec/json))
-- `tabledoc export --markdown`: 検査してから、テーブルごとに 1 つの Markdown として書き出します ([AI のために Markdown を書き出す](/ja/spec/markdown))
-- `tabledoc export --site`: 検査してから、人と AI が読むデータセットの静的サイトを書き出します ([静的サイトを書き出す](/ja/spec/site))
+仕様は 2 つの部分に分かれます。
 
-エラーがあると終了コード 1 (`--strict` では警告も)、ファイルやカタログを読み書きできないときは 2 で終わります。
+- **形式**: 書き手が書くものとその意味 ([ファイル](/ja/spec/files)、[ガイドと文書](/ja/spec/documents)、[semantic](/ja/spec/semantics)、[識別子](/ja/spec/identifiers)、[dbt のプロジェクト](/ja/spec/dbt)から読むもの) と、ほかのプログラムのための説明の 2 つの形、DuckLake のカタログの[テーブル](/ja/spec/ducklake)と [JSON](/ja/spec/json) です
+- **`tabledoc` コマンド**: 参照実装です ([コマンド](/ja/spec/cli)、[Python](/ja/spec/python)、[Markdown](/ja/spec/markdown)、[静的サイト](/ja/spec/site)、DuckLake のカタログの [load](/ja/spec/ducklake/load)・[init](/ja/spec/ducklake/init)・[dump](/ja/spec/ducklake/dump))
+
+## 準拠
+
+- **ファイル**は、`tabledoc.yml` と各テーブルのファイルがそれぞれの JSON Schema に従い、形式のページで「エラー」とした決まりを 1 つも破っていなければ準拠しています。形式のページで警告とした点は助言で、破っても準拠しています。`tabledoc validate` は両方を検査し、ファイルが準拠していれば 0 で終わります
+- ファイルを**読むプログラム**は、準拠したファイルから tabledoc と同じ説明を読めれば準拠しています。同じ説明とは、[`tabledoc export --json`](/ja/spec/json) が書く、`description/v1.json` に従う JSON です。ファイルの代わりにその JSON や、テーブルを読んでもかまいません
+- **テーブルを書くプログラム**は、`_tabledoc` のテーブルを[テーブル](/ja/spec/ducklake)のページのとおりに書き、それを読むプログラムが同じ説明を読めれば準拠しています
+- ほかのものは形式に含みません。コマンドとそのオプション・環境変数、検査結果のコードと文言、終了コード、tabledoc が書く Markdown と静的サイト、FDL との連携です。ほかの実装は独自のやり方でかまいません
 
 ## $schema とバージョン
 

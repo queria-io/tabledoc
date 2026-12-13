@@ -16,7 +16,7 @@ npm run dev
 npm run check   # blume build --strict && blume validate --strict
 ```
 
-The pages under `docs/spec/` are the specification; change them first, then the code. English is the source and `docs/ja/` mirrors every page in Japanese (plain です・ます, 「バージョン」 not 「版」). Change both in the same PR.
+The pages under `docs/spec/` are the specification: `(format)/` is the format, `(cli)/` the tabledoc command, the reference implementation (the parentheses keep them out of the URLs). Change them first, then the code. English is the source and `docs/ja/` mirrors every page in Japanese (plain です・ます, 「バージョン」 not 「版」). Change both in the same PR.
 
 The JSON Schemas in `src/tabledoc/schemas` are served at https://tabledoc.queria.io/schemas/ and their URLs never change. Adding a key keeps the version. Until v1 is fixed, its keys may still be renamed or removed in place; after that, changing what a key means or removing one makes v2.
 

@@ -66,7 +66,7 @@ documents:
 | `$schema` | 必須 | 書式とバージョン |
 | `name` | 必須 | データセットの名前。`^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
 | `title`・`title_reading`・`description`・`topics`・`synonyms`・`homepage`・`language`・`issued`・`update_frequency` | | `title_reading` はタイトルの読み (日本語ならカタカナなど) です。`synonyms` は検索に使う別名です。`homepage` はリポジトリ以外のデータセットの Web ページで、無ければ書きません。`language` は BCP 47 のタグで、言語を付けずに書いた文字列の言語です ([言語](/ja/spec/files#言語))。`issued` は `YYYY-MM-DD` です。`update_frequency` は `continuous`・`daily`・`weekly`・`monthly`・`quarterly`・`yearly`・`irregular` のどれかです |
-| `repository` | | データセットのソースコードのリポジトリの URL。例: `https://github.com/queria-io/dataset-boj`。省くと `tabledoc load` は Git の `origin` を使います |
+| `repository` | | データセットのソースコードのリポジトリの URL。例: `https://github.com/queria-io/dataset-boj`。省くと、テーブルを書くプログラムは Git から補ってかまいません ([load](/ja/spec/ducklake/load) は `origin` を使います) |
 | `licenses`・`sources`・`contributors`・`distributions`・`temporal_coverage`・`spatial_coverage` | | [ライセンス・出典・作成者](/ja/spec/files#ライセンス出典作成者)。`licenses`・`sources` と期間・地域は、テーブルのファイルに書くとそのテーブルだけの値になります |
 | `image` | | データセットを表す画像のパス。文書と一緒に送り、ルートからのパスのまま置きます |
 | `schemas` | | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`documents` (スキーマの文書) |
@@ -120,7 +120,7 @@ columns:
 - 名前と置き場所で決めます。`<schema>/<table>.tabledoc.yml` は `<schema>.<table>` を説明します。ルートの直下に置いたファイルは `main` スキーマです
 - dbt のプロジェクトでは、モデルのファイル (`<model>.sql`、Python のモデルは `<model>.py`) の隣の `<model>.tabledoc.yml` がそのモデルのテーブルを説明します。テーブル名はモデルの `schema` と `alias` で決まります。隣にモデルの無いテーブルのファイルはエラーです
 - それ以外の場所に置いたテーブルのファイルと、ファイル名と違う `name` はエラーです
-- dbt はモデルのパスの下の yml をすべて構文解析し、テーブルのファイルの `sources` を dbt の `sources:` として読もうとします。テーブルのファイルを置く dbt のプロジェクトは、`.dbtignore` に `*.tabledoc.yml` を書きます。書いていないと tabledoc はエラーにします
+- dbt はモデルのパスの下の yml をすべて構文解析し、テーブルのファイルの `sources` を dbt の `sources:` として読もうとします。テーブルのファイルを置く dbt のプロジェクトは、`.dbtignore` に `*.tabledoc.yml` を書きます。書いていないとエラーです
 
 ## ライセンス・出典・作成者
 

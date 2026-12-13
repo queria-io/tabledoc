@@ -18,17 +18,19 @@ tabledoc does not connect to a database to collect what it describes, and it kee
 
 The `tabledoc` command is the reference implementation.
 
-## Commands
+## What it covers
 
-- `tabledoc init`: write the files an author starts from, with the tables and columns of a DuckLake catalog ([Starting the files from a catalog](/spec/ducklake/init))
-- `tabledoc validate`: check the author's files
-- `tabledoc load`: check them and write the description into the tables of a DuckLake catalog ([Writing into a DuckLake catalog](/spec/ducklake/load))
-- `tabledoc dump`: write the files of the description a catalog holds ([Writing the files from a catalog](/spec/ducklake/dump))
-- `tabledoc export --json`: check them and write the description as one JSON document ([Reading as JSON](/spec/json))
-- `tabledoc export --markdown`: check them and write them as Markdown, one file per table ([Writing Markdown for AI](/spec/markdown))
-- `tabledoc export --site`: check them and write a static site of the dataset, for people and AI ([Writing a static site](/spec/site))
+The specification has two parts.
 
-It exits with 1 when there are errors (with `--strict`, warnings too) and 2 when the files or the catalog cannot be read or written at all.
+- **The format**: what an author writes and what it means ([Files](/spec/files), [Guides and documents](/spec/documents), [Semantics](/spec/semantics), [Identifiers](/spec/identifiers), and what is read from [dbt projects](/spec/dbt)), and the two forms the description takes for other programs: [the tables](/spec/ducklake) of a DuckLake catalog and [JSON](/spec/json)
+- **The `tabledoc` command**: the reference implementation ([Commands](/spec/cli), [Python](/spec/python), [Markdown](/spec/markdown), [static site](/spec/site), and [load](/spec/ducklake/load), [init](/spec/ducklake/init) and [dump](/spec/ducklake/dump) for DuckLake catalogs)
+
+## Conformance
+
+- **Files** conform when `tabledoc.yml` and each table file hold to their JSON Schema and break no rule of the format's pages that says something "is an error". What those pages say gives a warning is advice: the files still conform. `tabledoc validate` checks both and exits with 0 when the files conform
+- **A reader** of the files conforms when, for files that conform, it reads the same description as tabledoc: the one [`tabledoc export --json`](/spec/json) writes, which holds to `description/v1.json`. A program can read that JSON, or the tables, instead of the files
+- **A writer of the tables** conforms when the tables of `_tabledoc` it writes are as [the tables](/spec/ducklake) says, so that a reader of them reads the same description
+- Nothing else is part of the format: the commands, their options and environment variables, the codes and wording of findings, exit codes, the Markdown and the site tabledoc writes, and what it does with FDL. Another implementation may do these its own way
 
 ## $schema and versions
 

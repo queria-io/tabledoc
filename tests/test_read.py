@@ -502,6 +502,6 @@ def test_the_identifiers_page_has_every_code_system_tabledoc_knows():
     from tabledoc import entities
 
     docs = Path(__file__).parent.parent / "docs"
-    for page in (docs / "spec" / "identifiers.md", docs / "ja" / "spec" / "identifiers.md"):
+    for page in (docs / "spec" / "(format)" / "identifiers.md", docs / "ja" / "spec" / "(format)" / "identifiers.md"):
         headings = [line[3:] for line in page.read_text(encoding="utf-8").splitlines() if line.startswith("## ")]
         assert headings == list(entities.KNOWN), page

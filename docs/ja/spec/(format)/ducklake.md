@@ -5,7 +5,7 @@ sidebar:
 description: "DuckLake のカタログで説明を持つスキーマ _tabledoc のテーブルを、役割ごとに定めます。"
 ---
 
-説明をテーブルで表したものです。データと同じ DuckLake のカタログの、スキーマ `_tabledoc` のテーブルに置きます。`tabledoc load` が書き、`tabledoc dump` がそこからファイルを書き戻します。テーブルは第三正規形です。どのセルも値を 1 つだけ持ち (一覧・STRUCT・JSON を持たない)、1 つの事実は 1 つのテーブルの 1 行にだけあります。
+説明をテーブルで表したものです。データと同じ DuckLake のカタログの、スキーマ `_tabledoc` のテーブルに置きます。tabledoc では [load](/ja/spec/ducklake/load) が書き、[dump](/ja/spec/ducklake/dump) がそこからファイルを書き戻します。テーブルは第三正規形です。どのセルも値を 1 つだけ持ち (一覧・STRUCT・JSON を持たない)、1 つの事実は 1 つのテーブルの 1 行にだけあります。
 
 - 行が何についてのものかは `schema_name`・`table_name`・`column_name` で表します。当たらない段は `''` です。データセットの行は 3 つとも `''`、スキーマの行は `table_name` と `column_name` が `''`、テーブルの行は `column_name` が `''` です
 - ほかのテーブルの行を指す列の名前は「指す先のテーブルの単数形_その主キー」にします (`license_id`・`source_id`・`contributor_id`)
