@@ -144,6 +144,7 @@ sources:
 - A license that has an SPDX identifier takes it as its `id`. tabledoc knows the title, URL and terms of the licenses in [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json): some SPDX licenses and terms of use that have no SPDX identifier, such as `JP-PDL-1.0`. A license with one of those `id`s is written by its `id` alone, and tabledoc fills in the rest; where other keys are written, tabledoc's win and it warns
 - A license whose `id` is written alone, defined nowhere and unknown to tabledoc is that `id` alone. A source whose `id` is defined nowhere is an error
 - A license is `{id, url, title, commercial_use, share_alike, attribution_required}`, a source `{id, title, url}`, and a contributor `{id, title, url, roles}`. Contributors are the dataset's only
+- `roles` are roles of ISO 19115-1 (`CI_RoleCode`): `resourceProvider`, `custodian`, `owner`, `user`, `distributor`, `originator`, `pointOfContact`, `principalInvestigator`, `processor`, `publisher`, `author`, `sponsor`, `coAuthor`, `collaborator`, `editor`, `mediator`, `rightsHolder`, `contributor`, `funder` and `stakeholder`. Any other role is an error
 - `distributions` are the files the dataset is published as, for people to download: `{id, title, url, format, tables}`, with `id` and `url` required. `format` is a media type (`text/csv`) or a name (`Parquet`). `tables` names the tables the file holds, as `<schema>.<table>`; a table not described here gives a warning. A reader takes a table's column names and types from the table, so a file that holds one table can be read as that table. Distributions are the dataset's only, and two with the same `id` are an error
 
 ## Coverage
@@ -155,6 +156,8 @@ sources:
 - A municipality of Japan: its 6-digit local government code (`131016` for Chiyoda, Tokyo), the `city` code system of [Identifiers](/spec/identifiers#city)
 
 Any other form is an error. Write the smallest areas that cover the data, and the country when it covers all of it.
+
+`temporal_coverage` is the period the data covers, `{start, end}`. Each is a year (`2020`), a month (`2020-04`) or a day (`2020-04-01`), as in ISO 8601, and a year may be written as a number. `end` is left empty while the data is still updated. Any other form is an error.
 
 ## Languages
 

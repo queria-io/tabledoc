@@ -184,7 +184,7 @@ def _download(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 #: A contributor's first role among these decides the schema.org property; others are `contributor`.
-ROLES = {"creator": "creator", "publisher": "publisher"}
+ROLES = {"author": "creator", "originator": "creator", "publisher": "publisher"}
 
 
 def dataset_ld(record: dict[str, Any]) -> dict[str, Any]:

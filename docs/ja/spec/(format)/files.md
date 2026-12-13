@@ -144,6 +144,7 @@ sources:
 - SPDX の識別子があるライセンスは、それを `id` にします。tabledoc は [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json) にあるライセンスの題・URL・条件を持っています。一部の SPDX のライセンスと、`JP-PDL-1.0` など SPDX の識別子が無い利用規約です。これらの `id` のライセンスは `id` だけを書き、残りは tabledoc が埋めます。ほかのキーを書いたときは tabledoc の値を使い、警告を出します
 - `id` だけを書いたライセンスで、どこにも定義が無く tabledoc も知らないものは、`id` だけのライセンスとして扱います。どこにも定義の無い出典の `id` はエラーです
 - ライセンスは `{id, url, title, commercial_use, share_alike, attribution_required}`、出典は `{id, title, url}`、作成者は `{id, title, url, roles}` です。作成者はデータセットにだけ書きます
+- `roles` は ISO 19115-1 の役割 (`CI_RoleCode`) から選びます。`resourceProvider`・`custodian`・`owner`・`user`・`distributor`・`originator`・`pointOfContact`・`principalInvestigator`・`processor`・`publisher`・`author`・`sponsor`・`coAuthor`・`collaborator`・`editor`・`mediator`・`rightsHolder`・`contributor`・`funder`・`stakeholder` です。ほかの役割はエラーです
 - `distributions` は、データセットをダウンロードできる形で公開しているファイルです。`{id, title, url, format, tables}` で、`id` と `url` は必須です。`format` はメディアタイプ (`text/csv`) か形式の名前 (`Parquet`) です。`tables` はファイルが持つテーブルを `<schema>.<table>` で並べます。ここで説明していないテーブルは警告になります。読み手は列の名前と型をテーブルから取るので、テーブルを 1 つ持つファイルはそのテーブルとして読めます。データセットにだけ書きます。同じ `id` を 2 回書くとエラーです
 
 ## 地域
@@ -155,6 +156,8 @@ sources:
 - 日本の市区町村: 6 桁の地方公共団体コード (東京都千代田区は `131016`)。[識別子](/ja/spec/identifiers#city) の `city` のコード体系です
 
 ほかの書き方はエラーです。データを覆う最も小さい地域を書き、全国を対象とするときは国を書きます。
+
+`temporal_coverage` は、データが対象とする期間 `{start, end}` です。それぞれ ISO 8601 の形で、年 (`2020`)・月 (`2020-04`)・日 (`2020-04-01`) のどれかを書きます。年は数で書いても構いません。更新が続いている間は `end` を空にします。ほかの書き方はエラーです。
 
 ## 言語
 
