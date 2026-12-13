@@ -91,7 +91,7 @@
       "additionalProperties": false,
       "properties": { "start": { "type": ["string", "integer", "null"] }, "end": { "type": ["string", "integer", "null"] } }
     },
-    "spatialCoverage": { "$ref": "#/$defs/strings" },
+    "spatialCoverage": { "$ref": "../dataset/v1.json#/$defs/spatialCoverage" },
     "dataset": {
       "type": "object",
       "required": ["name"],

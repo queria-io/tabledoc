@@ -149,8 +149,8 @@
     },
     "spatialCoverage": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^(?:[A-Z]{2}|[0-9]{6})$" },
-      "description": "ISO 3166-1 alpha-2 country codes, or 6-digit Japanese local government codes."
+      "items": { "type": "string", "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?|[0-9]{6})$" },
+      "description": "ISO 3166-1 alpha-2 country codes (JP), ISO 3166-2 subdivision codes (JP-13), or 6-digit Japanese local government codes (131016)."
     },
     "annotations": {
       "type": "object",

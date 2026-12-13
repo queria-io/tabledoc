@@ -67,7 +67,7 @@ documents:
 | `name` | 必須 | データセットの名前。`^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
 | `title`・`title_reading`・`description`・`topics`・`synonyms`・`homepage`・`language`・`issued`・`update_frequency` | | `title_reading` はタイトルの読み (日本語ならカタカナなど) です。`synonyms` は検索に使う別名です。`homepage` はリポジトリ以外のデータセットの Web ページで、無ければ書きません。`language` は BCP 47 のタグで、言語を付けずに書いた文字列の言語です ([言語](/ja/spec/files#言語))。`issued` は暦にある日付で、`YYYY-MM-DD` と書きます (`2026-02-30` や `2026/12/01` はエラーです)。`update_frequency` は `continuous`・`daily`・`weekly`・`monthly`・`quarterly`・`yearly`・`irregular` のどれかです |
 | `repository` | | データセットのソースコードのリポジトリの URL。例: `https://github.com/queria-io/dataset-boj`。省くと、テーブルを書くプログラムは Git から補ってかまいません ([load](/ja/spec/ducklake/load) は `origin` を使います) |
-| `licenses`・`sources`・`contributors`・`distributions`・`temporal_coverage`・`spatial_coverage` | | [ライセンス・出典・作成者](/ja/spec/files#ライセンス出典作成者)。`licenses`・`sources` と期間・地域は、テーブルのファイルに書くとそのテーブルだけの値になります |
+| `licenses`・`sources`・`contributors`・`distributions`・`temporal_coverage`・`spatial_coverage` | | [ライセンス・出典・作成者](/ja/spec/files#ライセンス出典作成者)、[地域](/ja/spec/files#地域)。`licenses`・`sources` と期間・地域は、テーブルのファイルに書くとそのテーブルだけの値になります |
 | `image` | | データセットを表す画像のパス。文書と一緒に送り、ルートからのパスのまま置きます |
 | `schemas` | | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`documents` (スキーマの文書) |
 | `documents` | | データセットの文書のパス |
@@ -144,6 +144,16 @@ sources:
 - `id` だけを書いたライセンスで、どこにも定義が無く tabledoc も知らないものは、`id` だけのライセンスとして扱います。どこにも定義の無い出典の `id` はエラーです
 - ライセンスは `{id, url, title, commercial_use, share_alike, attribution_required}`、出典は `{id, title, url}`、作成者は `{id, title, url, roles}` です。作成者はデータセットにだけ書きます
 - `distributions` は、データセットをダウンロードできる形で公開しているファイルです。`{id, title, url, format}` で、`id` と `url` は必須です。`format` はメディアタイプ (`text/csv`) か形式の名前 (`Parquet`) です。データセットにだけ書きます。同じ `id` を 2 回書くとエラーです
+
+## 地域
+
+`spatial_coverage` は、データが対象とする地域の並びです。地域は次のどれかで書きます。
+
+- 国: ISO 3166-1 alpha-2 のコード (`JP`、`US`)
+- 国の下位区分: ISO 3166-2 のコード (東京都は `JP-13`、カリフォルニア州は `US-CA`)
+- 日本の市区町村: 6 桁の地方公共団体コード (東京都千代田区は `131016`)。[識別子](/ja/spec/identifiers#city) の `city` のコード体系です
+
+ほかの書き方はエラーです。データを覆う最も小さい地域を書き、全国を対象とするときは国を書きます。
 
 ## 言語
 

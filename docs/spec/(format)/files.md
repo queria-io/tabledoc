@@ -67,7 +67,7 @@ documents:
 | `name` | yes | The dataset's name: `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
 | `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, `language`, `issued`, `update_frequency` | | `title_reading` is how the title is read (its kana in Japanese, say); `synonyms` are other names people search for it by; `homepage` is the dataset's web page, other than its repository (left out when it has none); `language` is a BCP 47 tag, the language of the text written without one ([languages](/spec/files#languages)); `issued` is a date on the calendar, `YYYY-MM-DD` (`2026-02-30` and `2026/12/01` are errors); `update_frequency` is `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` or `irregular` |
 | `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. When it is left out, a writer of the tables may take it from Git ([load](/spec/ducklake/load) takes `origin`) |
-| `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
+| `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors), [coverage](/spec/files#coverage). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
 | `image` | | The path of an image that stands for the dataset. It is sent with the documents and keeps its path under the root |
 | `schemas` | | `name`, `title`, `title_reading`, `description`, `topics`, `synonyms`, `documents` (the schema's documents) |
 | `documents` | | Paths of the dataset's documents |
@@ -144,6 +144,16 @@ sources:
 - A license whose `id` is written alone, defined nowhere and unknown to tabledoc is that `id` alone. A source whose `id` is defined nowhere is an error
 - A license is `{id, url, title, commercial_use, share_alike, attribution_required}`, a source `{id, title, url}`, and a contributor `{id, title, url, roles}`. Contributors are the dataset's only
 - `distributions` are the files the dataset is published as, for people to download: `{id, title, url, format}`, with `id` and `url` required. `format` is a media type (`text/csv`) or a name (`Parquet`). Distributions are the dataset's only, and two with the same `id` are an error
+
+## Coverage
+
+`spatial_coverage` is a list of the areas the data covers. An area is one of:
+
+- A country: its ISO 3166-1 alpha-2 code (`JP`, `US`)
+- A subdivision of a country: its ISO 3166-2 code (`JP-13` for Tokyo, `US-CA` for California)
+- A municipality of Japan: its 6-digit local government code (`131016` for Chiyoda, Tokyo), the `city` code system of [Identifiers](/spec/identifiers#city)
+
+Any other form is an error. Write the smallest areas that cover the data, and the country when it covers all of it.
 
 ## Languages
 
