@@ -18,4 +18,4 @@ tabledoc dump --ducklake work.sqlite --out description/
 - テーブルのファイルは `<schema>/<table>.tabledoc.yml` に書きます。ファイルはデータセットの中のパスのまま書き、フォルダの Markdown (`README.md` を先頭に) を、そのフォルダが説明する対象の `documents` に並べます。ルートの `README.md` は並べなくてもデータセットの説明です
 - 文字列は、1 つの言語だけでそれがデータセットの `language` なら文字列だけで、それ以外は対応で書きます
 - ライセンスと出典は、最初に使う場所 (データセット、次にテーブルを名前の順) に全部書き、その後は `id` だけを書きます。`id` しか持たないライセンスは `id` だけを書きます
-- テーブルに無いものは書きません。asset の列、`annotations` と、dbt の `profiles.yml` から取る SQL が読むほかのデータセットです。`--hide-undescribed` だけが書いたテーブルにはテーブルのファイルを作りません。`sql` と `depends_on` は `source_path` の無いテーブル (dbt で作らないテーブル) にだけ書きます
+- テーブルに無いものは書きません。`annotations` と、dbt の `profiles.yml` から取る SQL が読むほかのデータセットです。`--hide-undescribed` だけが書いたテーブルにはテーブルのファイルを作りません。`sql` と `depends_on` は `source_path` の無いテーブル (dbt で作らないテーブル) にだけ書きます

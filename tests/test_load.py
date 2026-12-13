@@ -66,7 +66,7 @@ def test_writes_the_tables_and_the_folder_for_fdl_commit(write, catalog, tmp_pat
     assert held(catalog, "table_licenses", "schema_name", "table_name", "license_id", "position") == [("", "", "CC-BY-4.0", 0)]
     assert held(catalog, "schemas", "schema_name") == [("sales",)]
     assert held(catalog, "tables", "table_name", "hidden") == [("extra", True), ("orders", False), ("recent", False)]
-    assert held(catalog, "columns", "column_name", "entity") == [("id", "corporate_number")]
+    assert held(catalog, "columns", "column_name", "entity", "asset") == [("file", None, True), ("id", "corporate_number", False)]
     assert held(catalog, "descriptions", "schema_name", "table_name", "column_name", "language", "title", "title_reading", "description") == [
         ("", "", "", "und", "Shop", "ショップ", None),
         ("sales", "orders", "", "und", "Orders", None, "One row is one order."),
@@ -122,7 +122,7 @@ def test_every_key_has_its_row(write, catalog):
     assert held(catalog, "contributor_roles", "contributor_id", "role") == [("city", "publisher"), ("city", "rightsHolder")]
     assert held(catalog, "tables", "table_name", "hidden") == [("orders", False), ("recent", True)]
     assert held(catalog, "columns", "table_name", "column_name", "dimension") == [
-        ("orders", "id", None), ("recent", "id", "categorical"),
+        ("orders", "file", None), ("orders", "id", None), ("recent", "id", "categorical"),
     ]
     assert held(catalog, "metrics", "table_name", "metric_name", "agg", "expr", "description") == [
         ("recent", "n", "count", "id", "Orders"),

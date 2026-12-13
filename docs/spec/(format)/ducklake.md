@@ -15,9 +15,8 @@ The description as tables: those of one schema, `_tabledoc`, in the DuckLake cat
 - `descriptions`, `topics` and `synonyms` are about the dataset, a schema, a table or a column. `table_licenses`, `table_sources` and `table_areas` are about the dataset or a table
 - `position` keeps the order they are written in, from 0
 - A column that holds a date or a number in the files (`issued`, `temporal_start`) holds it as text
-- `files` names each document and what it links to by its sha256. The files themselves are stored by the catalog or beside it (with FDL, as the dataset's assets)
+- `files` names each document and what it links to by its sha256. Where the files themselves are stored is the data store's to say; these tables do not say it
 - A table has a row in `columns` for each column described and each column of its primary key
-- Whether a column holds the path of a file (`asset`) is not in these tables. The catalog holds it (with FDL, as a declaration)
 
 ## What is described
 
@@ -28,7 +27,7 @@ The dataset, its schemas, tables and columns, and how a table is aggregated.
 | `dataset` | `key` | `value`. The keys are `name`, `language`, `homepage`, `repository`, `issued` (`YYYY-MM-DD`), `update_frequency`, `image` (a `path` of `files`), `temporal_start` and `temporal_end` |
 | `schemas` | `schema_name` | |
 | `tables` | `schema_name`, `table_name` | `hidden` (`false` unless the description says `true`), `temporal_start`, `temporal_end`, `sql`, `source_path` |
-| `columns` | `schema_name`, `table_name`, `column_name` | `key_position` (the column's place in the primary key, from 0; NULL when it is not in it), `entity` (the name of the code system its values come from, such as `city`), `dimension` (`categorical` or `time`), `granularity` |
+| `columns` | `schema_name`, `table_name`, `column_name` | `key_position` (the column's place in the primary key, from 0; NULL when it is not in it), `entity` (the name of the code system its values come from, such as `city`), `dimension` (`categorical` or `time`), `granularity`, `asset` (`true` when its values are the paths of files that belong to the row, else `false`) |
 | `metrics` | `schema_name`, `table_name`, `metric_name` | `agg`, `expr`, `description` |
 
 ## Text
@@ -69,4 +68,4 @@ The areas a table covers, the tables it reads, and the documents.
 
 Three parts of the tables say how a table was built, not what it means: `tables.sql`, `tables.source_path` and `table_dependencies`. People do not write them; a tool fills them in from the build (from dbt's manifest, by `tabledoc load`). A reader shows them as a table's lineage, and a build can compare `sql` with the last version's to skip a table whose SQL did not change.
 
-What was counted in the data (row counts, nulls, the values a column holds) is not in these tables. The data store holds it: with FDL, each version's [profiles](https://fdl.queria.io/spec/versions#profiles).
+What was counted in the data (row counts, nulls, the values a column holds) is not in these tables. The data store holds it, if it keeps it.

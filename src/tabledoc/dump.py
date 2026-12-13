@@ -5,8 +5,7 @@
     every file of the files table at its path: README.md and the other documents of each folder
 
 Loading the files dump wrote gives the same tables again, but for what they do
-not keep: `dependencies` (from dbt's profiles.yml), asset columns (declared to
-FDL), and `annotations`.
+not keep: `dependencies` (from dbt's profiles.yml) and `annotations`.
 """
 
 from __future__ import annotations
@@ -198,6 +197,7 @@ def _column(row: dict[str, Any], text: dict[str, Any]) -> dict[str, Any]:
         **({"entity": row["entity"]} if row.get("entity") else {}),
         **({"dimension": row["dimension"]} if row.get("dimension") else {}),
         **({"granularity": row["granularity"]} if row.get("granularity") else {}),
+        **({"asset": True} if row.get("asset") is True else {}),
     }
 
 
@@ -244,7 +244,8 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         own_metrics = [m for m in metrics if (m["schema_name"], m["table_name"]) == (schema, table_name)]
         authored = not table.get("source_path")
         keyed = sorted((c for c in own if c.get("key_position") is not None), key=lambda c: c["key_position"])
-        own = [c for c in own if set(c) - {"schema_name", "table_name", "column_name", "key_position"} or _at(c) in texts]
+        said = {"entity", "dimension", "granularity"}
+        own = [c for c in own if any(c.get(k) for k in said) or c.get("asset") is True or _at(c) in texts]
         record = {
             **texts.get((schema, table_name, ""), {}),
             **({"hidden": True} if table.get("hidden") is True else {}),

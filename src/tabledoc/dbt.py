@@ -187,14 +187,20 @@ def _render(text: str, env: Mapping[str, str]) -> str | None:
     return None if "{" in rendered else rendered
 
 
-_CATALOG_URL = re.compile(r"(https?://.+?/)(?:versions/[^/]+/)?(?:metadata\.db|ducklake\.duckdb)")
+#: A catalog published as FDL publishes it: `<dataset>/versions/<version>/metadata.db`.
+_PUBLISHED = re.compile(r"(https?://.+?/)(?:versions/[^/]+/)?(?:metadata\.db|ducklake\.duckdb)")
+_HTTP = re.compile(r"https?://\S+")
 
 
 def _url(path: str, env: Mapping[str, str]) -> str | None:
-    """The URL of the dataset a DuckLake ATTACH path reads."""
+    """The URL of the dataset a DuckLake ATTACH path reads: the catalog's URL, or the
+    dataset's when the catalog is published under it. None for a catalog that is not
+    on the web."""
     rendered = _render(path, env)
-    match = _CATALOG_URL.fullmatch(rendered.removeprefix("ducklake:")) if rendered else None
-    return match.group(1) if match else None
+    catalog = rendered.removeprefix("ducklake:") if rendered else ""
+    if match := _PUBLISHED.fullmatch(catalog):
+        return match.group(1)
+    return catalog if _HTTP.fullmatch(catalog) else None
 
 
 def _target(profile: dict[str, Any], env: Mapping[str, str]) -> dict[str, Any] | None:
