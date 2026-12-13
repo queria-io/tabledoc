@@ -577,3 +577,37 @@ def test_another_dataset_is_named_by_the_url_of_its_catalog(path, url):
 
     profiles = {"p": {"target": "t", "outputs": {"t": {"attach": [{"alias": "other", "path": path}]}}}}
     assert dbt.dependencies(profiles, {}) == ({"other": url} if url else {})
+
+
+def test_a_distribution_says_which_tables_it_holds(write):
+    from tabledoc import tables
+
+    root = write(
+        {
+            "tabledoc.yml": DATASET
+            + "name: d\ndistributions: [{id: all, url: https://x/all.zip, tables: [s.a, s.b]}, {id: one, url: https://x/a.csv}]\n",
+            "s/a.tabledoc.yml": TABLE + "title: A\n",
+            "s/b.tabledoc.yml": TABLE + "title: B\n",
+        }
+    )
+    report = Report()
+    d = read(Options(root, with_source=False), report)
+    assert not report.findings, report.render()
+    assert d.dataset["distributions"][0]["tables"] == ["s.a", "s.b"]
+    found = tables.rows(d)
+    assert found["distribution_tables"] == [
+        {"distribution_id": "all", "schema_name": "s", "table_name": "a", "position": 0},
+        {"distribution_id": "all", "schema_name": "s", "table_name": "b", "position": 1},
+    ]
+    assert tables.dangling(found) == []
+
+
+def test_a_distribution_of_a_table_not_described_is_a_warning(write):
+    root = write({"tabledoc.yml": DATASET + "name: d\ndistributions: [{id: all, url: https://x/a, tables: [s.nope]}]\n"})
+    _, report = run(root)
+    assert [(f.code, f.level.value) for f in report.findings] == [("distribution-table", "warning")]
+
+
+def test_a_distribution_table_is_named_schema_dot_table(write):
+    _, report = run(write({"tabledoc.yml": DATASET + "name: d\ndistributions: [{id: all, url: https://x/a, tables: [nope]}]\n"}))
+    assert "schema-violation" in codes(report)

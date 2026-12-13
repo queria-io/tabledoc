@@ -135,7 +135,13 @@
           "id": { "type": "string", "minLength": 1 },
           "title": { "type": "string", "minLength": 1 },
           "url": { "type": "string", "minLength": 1 },
-          "format": { "type": "string", "minLength": 1, "description": "The file format: a media type such as text/csv, or a name such as Parquet." }
+          "format": { "type": "string", "minLength": 1, "description": "The file format: a media type such as text/csv, or a name such as Parquet." },
+          "tables": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[^.]+\\.[^.]+$" },
+            "uniqueItems": true,
+            "description": "The tables the file holds, as schema.table."
+          }
         }
       }
     },

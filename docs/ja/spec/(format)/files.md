@@ -52,6 +52,7 @@ distributions:
     title: 全系列の CSV
     url: https://example.com/boj/series.csv
     format: text/csv
+    tables: [timeseries.series]
 spatial_coverage: [JP]
 image: docs/cover.png
 schemas:
@@ -143,7 +144,7 @@ sources:
 - SPDX の識別子があるライセンスは、それを `id` にします。tabledoc は [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json) にあるライセンスの題・URL・条件を持っています。一部の SPDX のライセンスと、`JP-PDL-1.0` など SPDX の識別子が無い利用規約です。これらの `id` のライセンスは `id` だけを書き、残りは tabledoc が埋めます。ほかのキーを書いたときは tabledoc の値を使い、警告を出します
 - `id` だけを書いたライセンスで、どこにも定義が無く tabledoc も知らないものは、`id` だけのライセンスとして扱います。どこにも定義の無い出典の `id` はエラーです
 - ライセンスは `{id, url, title, commercial_use, share_alike, attribution_required}`、出典は `{id, title, url}`、作成者は `{id, title, url, roles}` です。作成者はデータセットにだけ書きます
-- `distributions` は、データセットをダウンロードできる形で公開しているファイルです。`{id, title, url, format}` で、`id` と `url` は必須です。`format` はメディアタイプ (`text/csv`) か形式の名前 (`Parquet`) です。データセットにだけ書きます。同じ `id` を 2 回書くとエラーです
+- `distributions` は、データセットをダウンロードできる形で公開しているファイルです。`{id, title, url, format, tables}` で、`id` と `url` は必須です。`format` はメディアタイプ (`text/csv`) か形式の名前 (`Parquet`) です。`tables` はファイルが持つテーブルを `<schema>.<table>` で並べます。ここで説明していないテーブルは警告になります。読み手は列の名前と型をテーブルから取るので、テーブルを 1 つ持つファイルはそのテーブルとして読めます。データセットにだけ書きます。同じ `id` を 2 回書くとエラーです
 
 ## 地域
 

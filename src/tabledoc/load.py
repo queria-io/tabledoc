@@ -155,8 +155,8 @@ def write_files(description: Description, out: Path, linked: Path | None) -> Non
 
 
 def _missing(columns: dict[tables.Key, dict[str, str]], description: Description, report: Report) -> None:
-    """Each described table and column, and each primary key column, has to be in the
-    catalog, and an asset column has to be varchar.
+    """Each described table and column, each primary key column, and each table a
+    distribution holds has to be in the catalog, and an asset column has to be varchar.
 
     Names match without regard to case, as DuckDB's identifiers do.
     """
@@ -178,6 +178,10 @@ def _missing(columns: dict[tables.Key, dict[str, str]], description: Description
             name = column.get("name")
             if column.get("asset") is True and isinstance(name, str) and held[key].get(name.lower(), "VARCHAR") != "VARCHAR":
                 report.error("asset-type", f"{where}.{name} holds assets, so it has to be varchar", description.root)
+    for d in description.dataset.get("distributions") or []:
+        for named in d.get("tables") or []:
+            if tables.fold(*named.split(".", 1)) not in held:
+                report.error("table-missing", f"distribution {d['id']}: {named} is not in the catalog", description.root)
 
 
 def _spelled(description: Description, columns: dict[tables.Key, dict[str, str]]) -> Description:

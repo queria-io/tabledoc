@@ -52,6 +52,7 @@ distributions:
     title: All series as CSV
     url: https://example.com/boj/series.csv
     format: text/csv
+    tables: [timeseries.series]
 spatial_coverage: [JP]
 image: docs/cover.png
 schemas:
@@ -143,7 +144,7 @@ sources:
 - A license that has an SPDX identifier takes it as its `id`. tabledoc knows the title, URL and terms of the licenses in [`licenses.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/licenses.json): some SPDX licenses and terms of use that have no SPDX identifier, such as `JP-PDL-1.0`. A license with one of those `id`s is written by its `id` alone, and tabledoc fills in the rest; where other keys are written, tabledoc's win and it warns
 - A license whose `id` is written alone, defined nowhere and unknown to tabledoc is that `id` alone. A source whose `id` is defined nowhere is an error
 - A license is `{id, url, title, commercial_use, share_alike, attribution_required}`, a source `{id, title, url}`, and a contributor `{id, title, url, roles}`. Contributors are the dataset's only
-- `distributions` are the files the dataset is published as, for people to download: `{id, title, url, format}`, with `id` and `url` required. `format` is a media type (`text/csv`) or a name (`Parquet`). Distributions are the dataset's only, and two with the same `id` are an error
+- `distributions` are the files the dataset is published as, for people to download: `{id, title, url, format, tables}`, with `id` and `url` required. `format` is a media type (`text/csv`) or a name (`Parquet`). `tables` names the tables the file holds, as `<schema>.<table>`; a table not described here gives a warning. A reader takes a table's column names and types from the table, so a file that holds one table can be read as that table. Distributions are the dataset's only, and two with the same `id` are an error
 
 ## Coverage
 

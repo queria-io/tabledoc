@@ -53,6 +53,7 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 | `contributors` | `id` | `title`・`url`・`position` |
 | `contributor_roles` | `contributor_id`・`role` | |
 | `distributions` | `id` | `title`・`url`・`format`・`position` |
+| `distribution_tables` | `distribution_id`・`schema_name`・`table_name` | `position` (配布ファイルの `tables` に書いたテーブル) |
 
 ## 範囲・系譜・ファイル
 
