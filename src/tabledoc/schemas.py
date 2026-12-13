@@ -37,7 +37,13 @@ def check(record: Any, schema_id: str, path: Path | None, report: Report) -> Non
 
     record = plain(record)
     schema = _registry().get_or_retrieve(schema_id).value.contents
-    validator = jsonschema.Draft202012Validator(schema, registry=_registry())
-    for error in sorted(validator.iter_errors(record), key=lambda e: list(e.absolute_path)):
+    # Only formats every reader can check alike; `uri` would depend on what is installed.
+    dates = jsonschema.FormatChecker(formats=["date"])
+    validator = jsonschema.Draft202012Validator(schema, registry=_registry(), format_checker=dates)
+    errors = list(validator.iter_errors(record))
+    # A date that is not YYYY-MM-DD breaks its pattern; that it is not a date says nothing more.
+    patterned = {tuple(e.absolute_path) for e in errors if e.validator == "pattern"}
+    errors = [e for e in errors if not (e.validator == "format" and tuple(e.absolute_path) in patterned)]
+    for error in sorted(errors, key=lambda e: list(e.absolute_path)):
         location = "/".join(str(p) for p in error.absolute_path) or "(top)"
         report.error("schema-violation", f"{location}: {error.message}", path)

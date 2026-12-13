@@ -233,6 +233,23 @@ def _warn_metrics(tables: list[source.Table], report: Report) -> None:
                 )
 
 
+def _warn_keys(tables: list[source.Table], report: Report) -> None:
+    """A primary key column that is not among the columns a table lists is likely misspelled.
+
+    Without the catalog this is only a warning; `load` makes it an error when the column is not there."""
+    for table in tables:
+        listed = {c.get("name") for c in table.record.get("columns") or [] if isinstance(c, dict)}
+        key = table.record.get("primary_key")
+        if not listed or not isinstance(key, list):
+            continue
+        for name in [k for k in key if k not in listed]:
+            report.warning(
+                "key-not-listed",
+                f"{table.schema}.{table.name}: primary key column {name} is not among its columns",
+                table.path,
+            )
+
+
 def _table(table: source.Table) -> dict[str, Any]:
     shaped = shape.table(table.record)
     head = {k: shaped[k] for k in shape.TABLE_KEYS if k in shaped}
@@ -303,6 +320,7 @@ def read(options: Options, report: Report) -> Description:
     _check_dbtignore(root, written, report)
     tables = _merge(models, written, report)
     _warn_metrics(tables, report)
+    _warn_keys(tables, report)
     record = dataset.record
     named: list[tuple[str, str, Path]] = []
     readme = [README] if (root / README).is_file() else []

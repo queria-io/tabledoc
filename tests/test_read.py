@@ -505,3 +505,45 @@ def test_the_identifiers_page_has_every_code_system_tabledoc_knows():
     for page in (docs / "spec" / "(format)" / "identifiers.md", docs / "ja" / "spec" / "(format)" / "identifiers.md"):
         headings = [line[3:] for line in page.read_text(encoding="utf-8").splitlines() if line.startswith("## ")]
         assert headings == list(entities.KNOWN), page
+
+
+@pytest.mark.parametrize("issued", ["2026/12/01", "'2026-02-30'", "2026-02-30", "'20261201'"])
+def test_issued_that_is_not_a_date_is_a_schema_error(write, issued):
+    _, report = run(write({"tabledoc.yml": DATASET + f"name: d\nissued: {issued}\n"}))
+    assert codes(report) == ["schema-violation"]
+    assert report.findings[0].message.startswith("issued:")
+
+
+@pytest.mark.parametrize(
+    "written",
+    ["columns: [{name: d, dimension: time, granularity: fortnight}]\n", "metrics: [{name: m, agg: median_ish, expr: x}]\n"],
+)
+def test_granularity_and_agg_come_from_a_fixed_set(write, written):
+    _, report = run(write({"tabledoc.yml": DATASET + "name: d\n", "t.tabledoc.yml": TABLE + written}))
+    assert codes(report) == ["schema-violation"]
+
+
+def test_a_primary_key_column_not_among_the_columns_is_a_warning(write):
+    root = write(
+        {
+            "tabledoc.yml": DATASET + "name: d\n",
+            "t.tabledoc.yml": TABLE + "primary_key: [id, dya]\ncolumns: [{name: id}, {name: day}]\n",
+            "u.tabledoc.yml": TABLE + "primary_key: [id]\n",
+        }
+    )
+    _, report = run(root)
+    assert [(f.code, f.level.value) for f in report.findings] == [("key-not-listed", "warning")]
+    assert "main.t: primary key column dya" in report.findings[0].message
+
+
+def test_a_date_off_the_calendar_in_a_yaml_file_is_read_as_text_not_a_crash(write):
+    root = write(
+        {
+            "tabledoc.yml": DATASET + "name: d\n",
+            "t.tabledoc.yml": TABLE + "temporal_coverage: {start: 2026-02-30}\n",
+            "models/other.yml": "version: 2\nwhen: 2026-13-01\n",
+        }
+    )
+    document, report = run(root)
+    assert not report.failed, report.render()
+    assert document["tables"][0]["temporal_coverage"] == {"start": "2026-02-30"}

@@ -65,7 +65,7 @@ documents:
 | --- | --- | --- |
 | `$schema` | yes | The format and its version |
 | `name` | yes | The dataset's name: `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$` |
-| `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, `language`, `issued`, `update_frequency` | | `title_reading` is how the title is read (its kana in Japanese, say); `synonyms` are other names people search for it by; `homepage` is the dataset's web page, other than its repository (left out when it has none); `language` is a BCP 47 tag, the language of the text written without one ([languages](/spec/files#languages)); `issued` is `YYYY-MM-DD`; `update_frequency` is `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` or `irregular` |
+| `title`, `title_reading`, `description`, `topics`, `synonyms`, `homepage`, `language`, `issued`, `update_frequency` | | `title_reading` is how the title is read (its kana in Japanese, say); `synonyms` are other names people search for it by; `homepage` is the dataset's web page, other than its repository (left out when it has none); `language` is a BCP 47 tag, the language of the text written without one ([languages](/spec/files#languages)); `issued` is a date on the calendar, `YYYY-MM-DD` (`2026-02-30` and `2026/12/01` are errors); `update_frequency` is `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` or `irregular` |
 | `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. When it is left out, a writer of the tables may take it from Git ([load](/spec/ducklake/load) takes `origin`) |
 | `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
 | `image` | | The path of an image that stands for the dataset. It is sent with the documents and keeps its path under the root |
@@ -103,7 +103,7 @@ columns:
 | `name` | The table's name. The same as the file name when written ([which table](/spec/files#which-table)) |
 | `title`, `title_reading`, `description`, `topics`, `synonyms` | `topics` as a repository's topics on GitHub |
 | `hidden` | `true` keeps the table out of lists and search, such as a table only other tables read. Default `false` |
-| `primary_key` | The columns that identify a row |
+| `primary_key` | The columns that identify a row. When the table lists `columns`, a key column not among them gives a warning: it is likely misspelled |
 | `licenses`, `sources`, `temporal_coverage`, `spatial_coverage` | Only when they differ from the dataset's |
 | `sql`, `depends_on` | For a table dbt does not build: the SQL it is made from and the tables it reads |
 | `documents` | Paths of the table's documents |

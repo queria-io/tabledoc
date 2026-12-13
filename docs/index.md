@@ -16,7 +16,7 @@ tabledoc keeps the description next to the code, in a fixed vocabulary, checks i
 
 - One table is described in one YAML file, next to its SQL, with a Markdown guide beside it
 - The vocabulary covers what a reader needs to use the data correctly: titles and descriptions, licenses, sources and contributors, the period and area the data covers, how often it is updated, identifiers that join with other datasets, dimensions and metrics
-- `tabledoc validate` checks the files in CI, so a description that does not match the tables fails like a test
+- `tabledoc validate` checks the files in CI, so a description that breaks the format fails like a test, and `tabledoc load` fails when it describes a table or column the catalog does not have
 - `tabledoc export --site` writes a static site of the description: pages and search for people, Markdown and `llms.txt` for AI, and the dataset as schema.org structured data for search engines
 - In a dbt project, descriptions, SQL and lineage come from dbt, and the keys dbt has no place for are added in the table files
 
