@@ -1,6 +1,20 @@
 # CHANGELOG
 
 
+## v0.22.0 (2026-12-13)
+
+### Features
+
+- Know Australia's ASGS area codes, its postcodes and the Open G-NAF licence
+  ([#45](https://github.com/queria-io/tabledoc/pull/45),
+  [`3c048be`](https://github.com/queria-io/tabledoc/commit/3c048be32969eba303c2846f720d8b190c01dedf))
+
+Adds au.state, au.sa4, au.sa3, au.sa2, au.sa1, au.mb and au.postal_code to entities.json and the
+  identifiers page, and AU-OPEN-GNAF to licenses.json, for the new gnaf and abs datasets.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.21.1 (2026-12-13)
 
 ### Bug Fixes
