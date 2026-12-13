@@ -1,6 +1,63 @@
 # CHANGELOG
 
 
+## v0.21.1 (2026-12-13)
+
+### Bug Fixes
+
+- Do not send hidden files, and warn of files Git ignores
+  ([#47](https://github.com/queria-io/tabledoc/pull/47),
+  [`63cfc7b`](https://github.com/queria-io/tabledoc/commit/63cfc7b97a77bcc4403c0e57eb9d8d569309bb27))
+
+A document, the image or a linked file whose path has a part that starts with "." is now an error
+  (file-hidden) and is not sent, checked on the path as written and on the file it resolves to. A
+  file Git ignores and does not track gives a warning (file-ignored).
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+- Keep credentials out of the URLs of other datasets
+  ([#48](https://github.com/queria-io/tabledoc/pull/48),
+  [`3fd53b7`](https://github.com/queria-io/tabledoc/commit/3fd53b72f0940e9594700ff3dbcdbe496ebc4124))
+
+The URL a DuckLake ATTACH in profiles.yml gives for another dataset is written into the description.
+  It now keeps no user, password, query or fragment, so a token in the ATTACH path is not published
+  with it.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+- Send FDL_TOKEN only where FDL_TOKEN_URL allows, and only under the remote
+  ([#49](https://github.com/queria-io/tabledoc/pull/49),
+  [`ec87e9b`](https://github.com/queria-io/tabledoc/commit/ec87e9b1ab258e76caf066b3a83fad4afa77a5ea))
+
+load sent FDL_TOKEN to fdl's remote whatever FDL_TOKEN_URL said, with a scope that also matched
+  other URLs starting with the same text. It now follows FDL_TOKEN_URL as fdl does (the same scheme
+  and host, and a path at or below its own), and the secret's scope ends with "/".
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+- Write only safe paths under the folder in dump
+  ([#46](https://github.com/queria-io/tabledoc/pull/46),
+  [`78834f9`](https://github.com/queria-io/tabledoc/commit/78834f9ca8c69a9fcd00c9983eac849394e65e6d))
+
+* fix: write only safe paths under the folder in dump
+
+dump now refuses, before writing anything, a path that would pass through a symbolic link in the
+  folder, names a hidden file or folder, holds a backslash, a colon or a control character, or has a
+  part Windows cannot write. A file of the files table cannot be one that tabledoc or dbt reads as
+  settings (tabledoc.yml, *.tabledoc.yml, dbt_project.yml, profiles.yml).
+
+Each file is fetched by a well-formed sha256 and read no further than the bytes the files table
+  gives.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* fix: say which sha256 a file of the wrong size was read for
+
+---------
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.21.0 (2026-12-13)
 
 ### Documentation
