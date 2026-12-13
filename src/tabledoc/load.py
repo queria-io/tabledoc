@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 from . import fdl_state, tables
 from .declare import declare
@@ -57,15 +58,34 @@ def _string(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
+def _under(prefix: str, url: str) -> bool:
+    """Whether ``url`` is under ``prefix``: the same scheme and host, and a path at or below
+    the prefix's (as fdl decides where `FDL_TOKEN` may go)."""
+    key, target = urlsplit(prefix), urlsplit(url)
+    if (key.scheme.lower(), key.netloc.lower()) != (target.scheme.lower(), target.netloc.lower()):
+        return False
+    path = key.path.rstrip("/")
+    return target.path.rstrip("/") == path or target.path.startswith(path + "/")
+
+
 def remote_secret(catalog: str) -> str | None:
     """The DuckDB secret that sends `FDL_TOKEN` to the HTTP remote `fdl clone` made
-    ``catalog`` from, so the data files of a private dataset can be read; None without both."""
+    ``catalog`` from, so the data files of a private dataset can be read; None without both.
+
+    With `FDL_TOKEN_URL` set, only to a remote under that prefix, as fdl sends it. The
+    secret's scope ends with `/`, so it covers the remote's own files and no other URL
+    that starts with the same text.
+    """
     token = os.environ.get("FDL_TOKEN")
     found = fdl_state.status(catalog) if token else None
     remote = found.get("remote") if found else None
-    if not isinstance(remote, str) or not remote.startswith(("http://", "https://")):
+    if not token or not isinstance(remote, str) or not remote.startswith(("http://", "https://")):
         return None
-    return f"CREATE SECRET tabledoc_remote (TYPE http, BEARER_TOKEN {_string(token)}, SCOPE {_string(remote)})"
+    allowed = os.environ.get("FDL_TOKEN_URL")
+    if allowed and not _under(allowed, remote):
+        return None
+    scope = remote.rstrip("/") + "/"
+    return f"CREATE SECRET tabledoc_remote (TYPE http, BEARER_TOKEN {_string(token)}, SCOPE {_string(scope)})"
 
 
 @contextmanager
