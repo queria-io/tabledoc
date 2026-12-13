@@ -1,6 +1,67 @@
 # CHANGELOG
 
 
+## v0.19.0 (2026-12-13)
+
+### Features
+
+- Say which tables a distribution holds ([#41](https://github.com/queria-io/tabledoc/pull/41),
+  [`88a4f56`](https://github.com/queria-io/tabledoc/commit/88a4f56c7ce9548b2fd62fc07ac7de3c6f86d64a))
+
+* feat: write the description as JSON with tabledoc export --json
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs: split the specification into the format and the tabledoc command
+
+The pages of the format (files, documents, semantics, identifiers, dbt, the tables, JSON) and those
+  of the reference implementation (commands, Python, Markdown, site, load, init, dump) are now two
+  groups in the sidebar. Their URLs do not change. The overview says what conforms: files, readers
+  and writers of the tables, and that options, environment variables, findings, exit codes and FDL
+  are tabledoc's own. A new Commands page holds the commands, shared options, environment variables
+  and exit codes, and the format pages no longer name options.
+
+* feat!: check issued, granularity and agg against fixed values
+
+issued has to be a date on the calendar, granularity one of dbt's time granularities and agg one of
+  dbt's aggregation types; any other value is a schema error in validate, as it was only at load
+  (issued) or never. YAML dates are read as the text written, so 2026-02-30 is an error, not a
+  crash. A primary key column missing from the columns a table lists is a warning. The docs no
+  longer say validate checks the files against the tables: load does.
+
+* test: expect the warning for a key column not among the columns
+
+* feat: take ISO 3166-2 subdivisions in spatial_coverage
+
+An area can now be a subdivision of any country (JP-13, US-CA) besides a country and a Japanese
+  municipality code. The format says which forms an area takes, and that the identifiers tabledoc
+  knows are Japan's for now.
+
+* feat: keep asset in the columns table and name any catalog's URL
+
+The columns table gets an asset column, so the tables hold whether a column's values are paths of
+  files, and dump writes it back. The format pages no longer lean on FDL: where files are stored and
+  what was counted are the data store's to say. Another dataset is named by its catalog's URL, or by
+  the dataset's when the catalog is published under it as <dataset>/versions/<version>/metadata.db;
+  only the latter are declared to FDL as dependencies.
+
+* feat: say which tables a distribution holds
+
+A distribution takes `tables`, the tables the file holds as schema.table. They are written into the
+  new table distribution_tables and dumped back. validate warns about a table not described; load
+  makes it an error when the table is not in the catalog.
+
+---------
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.18.0 (2026-12-13)
 
 ### Features
