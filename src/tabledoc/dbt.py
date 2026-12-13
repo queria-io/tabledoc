@@ -18,6 +18,7 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from . import schemas
 from .report import Report
@@ -192,12 +193,22 @@ _PUBLISHED = re.compile(r"(https?://.+?/)(?:versions/[^/]+/)?(?:metadata\.db|duc
 _HTTP = re.compile(r"https?://\S+")
 
 
+def _public(url: str) -> str:
+    """An http(s) ``url`` without what can carry a credential: the user and password,
+    the query and the fragment. Anything else as it is."""
+    if not _HTTP.fullmatch(url):
+        return url
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, "", ""))
+
+
 def _url(path: str, env: Mapping[str, str]) -> str | None:
     """The URL of the dataset a DuckLake ATTACH path reads: the catalog's URL, or the
     dataset's when the catalog is published under it. None for a catalog that is not
-    on the web."""
+    on the web. The URL is written into the description, so it keeps no user, password,
+    query or fragment (`_public`): a token in the ATTACH path stays out of it."""
     rendered = _render(path, env)
-    catalog = rendered.removeprefix("ducklake:") if rendered else ""
+    catalog = _public(rendered.removeprefix("ducklake:")) if rendered else ""
     if match := _PUBLISHED.fullmatch(catalog):
         return match.group(1)
     return catalog if _HTTP.fullmatch(catalog) else None
