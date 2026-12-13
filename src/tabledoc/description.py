@@ -250,6 +250,18 @@ def _warn_keys(tables: list[source.Table], report: Report) -> None:
             )
 
 
+def _warn_distributions(record: dict[str, Any], tables: list[source.Table], path: Path, report: Report) -> None:
+    """A table a distribution holds that is not among the tables read is likely misspelled.
+
+    Without the catalog this is only a warning; `load` makes it an error when the table is not there."""
+    known = {f"{t.schema}.{t.name}" for t in tables}
+    for d in record.get("distributions") or []:
+        named = d.get("tables") if isinstance(d, dict) else None
+        for table in named if isinstance(named, list) else []:
+            if isinstance(table, str) and table not in known:
+                report.warning("distribution-table", f"distribution {d.get('id')}: {table} is not a table described here", path)
+
+
 def _table(table: source.Table) -> dict[str, Any]:
     shaped = shape.table(table.record)
     head = {k: shaped[k] for k in shape.TABLE_KEYS if k in shaped}
@@ -322,6 +334,7 @@ def read(options: Options, report: Report) -> Description:
     _warn_metrics(tables, report)
     _warn_keys(tables, report)
     record = dataset.record
+    _warn_distributions(record, tables, dataset.path, report)
     named: list[tuple[str, str, Path]] = []
     readme = [README] if (root / README).is_file() else []
     top = _place(

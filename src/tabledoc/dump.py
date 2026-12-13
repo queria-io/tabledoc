@@ -223,8 +223,14 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         {**_plain({k: c.get(k) for k in ("id", "title", "url")}), **({"roles": roles[c["id"]]} if c["id"] in roles else {})}
         for c in sorted(found.get("contributors") or [], key=lambda c: c.get("position", 0))
     ]
+    held: dict[str, list[str]] = {}
+    for r in sorted(found.get("distribution_tables") or [], key=lambda r: (r["distribution_id"], r.get("position", 0))):
+        held.setdefault(r["distribution_id"], []).append(f"{r['schema_name']}.{r['table_name']}")
     distributions = [
-        _plain({k: d.get(k) for k in ("id", "title", "url", "format")})
+        {
+            **_plain({k: d.get(k) for k in ("id", "title", "url", "format")}),
+            **({"tables": held[d["id"]]} if d["id"] in held else {}),
+        }
         for d in sorted(found.get("distributions") or [], key=lambda d: d.get("position", 0))
     ]
     dataset = {

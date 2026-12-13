@@ -13,7 +13,7 @@ a part that does not apply is `''`, so the dataset's rows have all three `''`.
     topics, synonyms    one row per word and language
     licenses, sources   by id; table_licenses and table_sources say which apply where
     contributors        by id, with contributor_roles
-    distributions       by id: where the data is published as files
+    distributions       by id: where the data is published as files; distribution_tables, the tables each holds
     table_areas         spatial coverage
     table_dependencies  the tables each table's SQL reads
     files               the documents and what they link to
@@ -75,6 +75,10 @@ TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
     "contributors": ({"id": _V, "title": _V, "url": _V, "position": "INTEGER"}, ("id",)),
     "contributor_roles": ({"contributor_id": _V, "role": _V}, ("contributor_id", "role")),
     "distributions": ({"id": _V, "title": _V, "url": _V, "format": _V, "position": "INTEGER"}, ("id",)),
+    "distribution_tables": (
+        {"distribution_id": _V, **_ON, "position": "INTEGER"},
+        ("distribution_id", *_ON),
+    ),
     "table_areas": ({**_ON, "area": _V, "position": "INTEGER"}, (*_ON, "area")),
     "table_dependencies": ({**_ON, "depends_on": _V}, (*_ON, "depends_on")),
     "files": ({"path": _V, "sha256": _V, "bytes": "BIGINT", "media_type": _V}, ("path",)),
@@ -327,6 +331,11 @@ def rows(
         {"id": d["id"], **_entry(d, ("title", "url", "format")), "position": i}
         for i, d in enumerate(dataset.get("distributions") or [])
     ]
+    found["distribution_tables"] = [
+        {"distribution_id": d["id"], "schema_name": named.split(".", 1)[0], "table_name": named.split(".", 1)[1], "position": i}
+        for d in dataset.get("distributions") or []
+        for i, named in enumerate(dict.fromkeys(d.get("tables") or []))
+    ]
     found["files"] = [f.entry() for f in description.files]
     return found
 
@@ -416,6 +425,7 @@ def dangling(found: Rows, schema: str = SCHEMA) -> list[str]:
         ("table_licenses", "license_id", "licenses"),
         ("table_sources", "source_id", "sources"),
         ("contributor_roles", "contributor_id", "contributors"),
+        ("distribution_tables", "distribution_id", "distributions"),
     ):
         ids = {r["id"] for r in found[other]}
         wrong += [f"{schema}.{table}: {r[column]} is not in {schema}.{other}" for r in found[table] if r[column] not in ids]

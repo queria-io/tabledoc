@@ -53,6 +53,7 @@ Licenses, sources, contributors and distributions, and which table each applies 
 | `contributors` | `id` | `title`, `url`, `position` |
 | `contributor_roles` | `contributor_id`, `role` | |
 | `distributions` | `id` | `title`, `url`, `format`, `position` |
+| `distribution_tables` | `distribution_id`, `schema_name`, `table_name` | `position` (the tables of a distribution's `tables`) |
 
 ## Coverage, lineage and files
 
