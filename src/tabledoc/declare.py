@@ -61,7 +61,9 @@ def wanted(
         "assets": assets,
         "unprofiled": unprofiled,
         "profiled": sorted(profiled),
-        "dependencies": description.dependencies or {},
+        # FDL depends on datasets it publishes, named by the dataset's URL (ending in /),
+        # not on another kind of catalog.
+        "dependencies": {a: e for a, e in (description.dependencies or {}).items() if e["url"].endswith("/")},
     }
 
 

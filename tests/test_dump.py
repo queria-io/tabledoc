@@ -88,6 +88,7 @@ def test_dump_writes_what_loads_to_the_same_tables(loaded, tmp_path):
     table = (out / "sales" / "orders.tabledoc.yml").read_text()
     assert "hidden: true\nprimary_key:\n- id\nlicenses:\n- own\n- CC0-1.0\nsources:\n- site\n" in table
     assert "temporal_coverage:\n  start: '2020'\n  end: '2024'\n" in table
+    assert "- name: file\n  asset: true\n" in table
     assert (out / "method.md").read_text() == "Method. [back](README.md)\n"
     assert "sales/extra" not in written
     before = rows(catalog)

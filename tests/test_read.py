@@ -560,3 +560,20 @@ def test_an_area_is_a_country_a_subdivision_or_a_japanese_municipality(write, ar
 def test_an_area_in_another_form_is_a_schema_error(write, area):
     _, report = run(write({"tabledoc.yml": DATASET + f"name: d\nspatial_coverage: ['{area}']\n"}))
     assert codes(report) == ["schema-violation"]
+
+
+@pytest.mark.parametrize(
+    ("path", "url"),
+    [
+        ("ducklake:https://data.example/boj/versions/v1/metadata.db", "https://data.example/boj/"),
+        ("ducklake:https://data.example/boj/metadata.db", "https://data.example/boj/"),
+        ("ducklake:https://lake.example/catalog.ducklake", "https://lake.example/catalog.ducklake"),
+        ("ducklake:postgres:dbname=lake", None),
+        ("ducklake:local.ducklake", None),
+    ],
+)
+def test_another_dataset_is_named_by_the_url_of_its_catalog(path, url):
+    from tabledoc import dbt
+
+    profiles = {"p": {"target": "t", "outputs": {"t": {"attach": [{"alias": "other", "path": path}]}}}}
+    assert dbt.dependencies(profiles, {}) == ({"other": url} if url else {})

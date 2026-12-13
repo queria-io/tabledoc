@@ -7,7 +7,7 @@ a part that does not apply is `''`, so the dataset's rows have all three `''`.
     dataset             key, value: the dataset's one-valued keys
     schemas             each schema
     tables              each table and view: hidden, temporal coverage, sql, source_path
-    columns             each column described or in the primary key: key_position, entity, dimension, granularity
+    columns             each column described or in the primary key: key_position, entity, dimension, granularity, asset
     metrics             each metric of a table
     descriptions        title, title_reading and description, one row per language
     topics, synonyms    one row per word and language
@@ -50,7 +50,10 @@ TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
         {**_ON, "hidden": "BOOLEAN", "temporal_start": _V, "temporal_end": _V, "sql": _V, "source_path": _V},
         tuple(_ON),
     ),
-    "columns": ({**_WHERE, "key_position": "INTEGER", "entity": _V, "dimension": _V, "granularity": _V}, _AT),
+    "columns": (
+        {**_WHERE, "key_position": "INTEGER", "entity": _V, "dimension": _V, "granularity": _V, "asset": "BOOLEAN"},
+        _AT,
+    ),
     "metrics": ({**_ON, "metric_name": _V, "agg": _V, "expr": _V, "description": _V}, (*_ON, "metric_name")),
     "descriptions": ({**_WHERE, "language": _V, "title": _V, "title_reading": _V, "description": _V}, (*_AT, "language")),
     "topics": ({**_WHERE, "language": _V, "topic": _V}, (*_AT, "language", "topic")),
@@ -193,8 +196,9 @@ def _column(t: dict[str, Any], c: dict[str, Any]) -> dict[str, Any] | None:
     name = c.get("name")
     position = key.index(str(name).lower()) if name and str(name).lower() in key else None
     picked = {k: c.get(k) for k in ("entity", "dimension", "granularity")}
+    asset = c.get("asset") is True
     said = {k for k in (*TEXTS, "topics", "synonyms") if _present(c.get(k))} | {k for k, v in picked.items() if v}
-    if not name or (not said and position is None):
+    if not name or (not said and not asset and position is None):
         return None
     return {
         "schema_name": t["schema"],
@@ -202,6 +206,7 @@ def _column(t: dict[str, Any], c: dict[str, Any]) -> dict[str, Any] | None:
         "column_name": name,
         **({"key_position": position} if position is not None else {}),
         **{k: v for k, v in picked.items() if v},
+        "asset": asset,
     }
 
 

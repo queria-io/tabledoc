@@ -15,9 +15,8 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 - `descriptions`・`topics`・`synonyms` は、データセット・スキーマ・テーブル・列のどれかについての行です。`table_licenses`・`table_sources`・`table_areas` は、データセットかテーブルについての行です
 - `position` は書いた順番で、0 から数えます
 - ファイルで日付や数値で書いた値 (`issued`・`temporal_start`) は文字列で持ちます
-- `files` は、文書とそれが指すファイルを sha256 で示します。ファイルそのものは、カタログかその横に置きます (FDL ではデータセットの asset)
+- `files` は、文書とそれが指すファイルを sha256 で示します。ファイルそのものをどこに置くかはデータの置き場が決め、これらのテーブルには書きません
 - テーブルは、説明した列と主キーの列ごとに `columns` の行を持ちます
-- 列がファイルのパスを持つかどうか (`asset`) はこれらのテーブルに書きません。カタログが持ちます (FDL では宣言)
 
 ## 説明する対象
 
@@ -28,7 +27,7 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 | `dataset` | `key` | `value`。キーは `name`・`language`・`homepage`・`repository`・`issued` (`YYYY-MM-DD`)・`update_frequency`・`image` (`files` の `path`)・`temporal_start`・`temporal_end` です |
 | `schemas` | `schema_name` | |
 | `tables` | `schema_name`・`table_name` | `hidden` (説明に `true` と書かない限り `false`)・`temporal_start`・`temporal_end`・`sql`・`source_path` |
-| `columns` | `schema_name`・`table_name`・`column_name` | `key_position` (主キーの中での列の位置。0 から数え、主キーに無い列は NULL)・`entity` (値のコード体系の名前。`city` など)・`dimension` (`categorical` か `time`)・`granularity` |
+| `columns` | `schema_name`・`table_name`・`column_name` | `key_position` (主キーの中での列の位置。0 から数え、主キーに無い列は NULL)・`entity` (値のコード体系の名前。`city` など)・`dimension` (`categorical` か `time`)・`granularity`・`asset` (値が行に属するファイルのパスのとき `true`、それ以外は `false`) |
 | `metrics` | `schema_name`・`table_name`・`metric_name` | `agg`・`expr`・`description` |
 
 ## 文章
@@ -69,4 +68,4 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 
 テーブルのうち `tables.sql`・`tables.source_path`・`table_dependencies` の 3 つは、テーブルの意味ではなく、テーブルをどう作ったかを示します。人は書きません。ツールがビルドから埋めます (`tabledoc load` が dbt の manifest から)。読み手はテーブルの系譜として表示します。ビルドは `sql` を前のバージョンと比較して、SQL の変わらないテーブルの作り直しを省けます。
 
-データから数えた値 (行数・NULL の数・列の値) は、これらのテーブルに持ちません。データの置き場が持ちます。FDL では各バージョンの[プロファイル](https://fdl.queria.io/ja/spec/versions#profiles)です。
+データから数えた値 (行数・NULL の数・列の値) は、これらのテーブルに持ちません。持つかどうかはデータの置き場が決めます。

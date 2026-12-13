@@ -107,3 +107,12 @@ def test_the_folder_fdl_keeps_beside_it_makes_a_working_metadata(tmp_path):
     (tmp_path / "work.sqlite.fdl.json").write_text("{}")
     with pytest.raises(SpecError, match="0.35"):
         working(str(catalog))
+
+def test_declares_as_dependencies_only_datasets_fdl_publishes(write):
+    from dataclasses import replace
+
+    d = replace(
+        described(write),
+        dependencies={"boj": {"url": "https://data.example/boj/"}, "lake": {"url": "https://lake.example/c.ducklake"}},
+    )
+    assert wanted(d, "_tabledoc")["dependencies"] == {"boj": {"url": "https://data.example/boj/"}}
