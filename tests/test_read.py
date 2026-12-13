@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 
 import pytest
 
@@ -123,6 +124,45 @@ def test_tables_by_place_with_guides_and_linked_files(write):
 def test_findings(write, files, code):
     _, report = run(write({"tabledoc.yml": DATASET + "name: d\n", **files}))
     assert code in codes(report)
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"README.md": "[settings](.env)\n", ".env": "A=1\n"},
+        {"README.md": "[config](.git/config)\n", ".git/config": "[core]\n"},
+        {"README.md": "![x](docs/.cache/x.png)\n", "docs/.cache/x.png": b"PNG"},
+        {"tabledoc.yml": DATASET + "name: d\ndocuments: [.notes/a.md]\n", ".notes/a.md": "Notes\n"},
+    ],
+)
+def test_hidden_files_are_not_sent(write, files):
+    document, report = run(write({"tabledoc.yml": DATASET + "name: d\n", **files}))
+    assert "file-hidden" in codes(report)
+    assert not any(f["path"].startswith(".") or "/." in f["path"] for f in document["files"])
+
+
+def test_a_link_to_a_hidden_file_is_refused(write):
+    root = write({"tabledoc.yml": DATASET + "name: d\n", "README.md": "[x](docs/env.txt)\n", ".env": "A=1\n"})
+    (root / "docs").mkdir()
+    (root / "docs" / "env.txt").symlink_to(root / ".env")
+    _, report = run(root)
+    assert "file-hidden" in codes(report)
+
+
+def test_a_file_git_ignores_gives_a_warning(write):
+    root = write(
+        {
+            "tabledoc.yml": DATASET + "name: d\n",
+            "README.md": "[keys](keys.json) [data](data.csv)\n",
+            "keys.json": "{}\n",
+            "data.csv": "a\n",
+            ".gitignore": "keys.json\n",
+        }
+    )
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    document, report = run(root)
+    assert [(f.code, f.level.name) for f in report.findings] == [("file-ignored", "WARNING")]
+    assert "keys.json" in report.findings[0].message
 
 
 def test_missing_docs_are_errors(write):

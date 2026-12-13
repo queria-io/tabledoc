@@ -12,6 +12,7 @@ description: "How guides and other documents are listed, and where their files a
 - A `README.md` in a schema's folder or in `<schema>/<table>/` that no `documents` lists is not read, with a warning
 - Documents have no front matter
 - The files a Markdown document links to with a relative path (images, PDFs, other documents) are sent too. A link that leaves the root is an error; a link to a missing file is a warning; a link to a folder is left alone
+- A hidden file (a part of its path starts with `.`, such as `.env` or `.git/config`) is not sent: listed as a document, set as the `image`, or linked to, it is an error. A file Git ignores and does not track gives a warning, since it may hold what is not meant to be published
 - Build and maintenance notes belong in `CONTRIBUTING.md`, not in `documents`
 
 ## Paths in the dataset

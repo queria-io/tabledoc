@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import git
 from .report import Report
 
 #: Relative links in Markdown: [text](target), ![alt](target), and src="target".
@@ -66,6 +67,11 @@ def links(text: str) -> list[str]:
     """The relative link targets in ``text``, without #fragment or ?query."""
     found = (m.group(2) or m.group(4) or m.group(6) for m in _LINK.finditer(text))
     return [t for t in (re.split(r"[?#]", f)[0] for f in found if _is_relative(f)) if t]
+
+
+def hidden(path: str) -> bool:
+    """Whether ``path`` has a part that starts with `.`: a hidden file or folder, such as `.env` or `.git/`."""
+    return any(part.startswith(".") for part in path.split("/"))
 
 
 def normalized(path: str) -> str | None:
@@ -126,9 +132,10 @@ def collect(root: Path, documents: list[tuple[str, str, Path]], report: Report) 
     A file linked to and not named keeps its path under the root. A Markdown
     document's links are rewritten to follow the files that moved. A named
     document that is missing, or outside the root, is an error. A link to a
-    folder is left alone; a link to a missing file is a warning. Two files at
-    the same path in the dataset is an error, and so is one file named for two
-    paths in the dataset.
+    folder is left alone; a link to a missing file is a warning. A hidden file,
+    or one in a hidden folder, is an error and is not sent; a file Git ignores
+    gives a warning. Two files at the same path in the dataset is an error, and
+    so is one file named for two paths in the dataset.
     """
     placed: dict[str, str] = {}
     pending = [(local, where) for local, _, where in documents]
@@ -147,6 +154,9 @@ def collect(root: Path, documents: list[tuple[str, str, Path]], report: Report) 
             elif not file.is_dir():
                 report.warning("link-broken", f"links to {local}, which is not here", where)
             continue
+        if hidden(local) or hidden(file.resolve().relative_to(root.resolve()).as_posix()):
+            report.error("file-hidden", f"{local} is a hidden file or in a hidden folder, which is not sent", where)
+            continue
         placed[local] = named.get(local, local)
         if local.lower().endswith(".md"):
             text = content(root, local).decode("utf-8", errors="replace")
@@ -156,6 +166,8 @@ def collect(root: Path, documents: list[tuple[str, str, Path]], report: Report) 
                     report.error("link-outside", f"links to {target}, outside {root}", file)
                 elif linked not in placed:
                     pending.append((linked, file))
+    for local in sorted(git.ignored(root, sorted(placed))):
+        report.warning("file-ignored", f"{local} is ignored by Git; check it is meant to be sent", root / local)
     taken: dict[str, str] = {}
     for local, path in sorted(placed.items()):
         if path in taken:

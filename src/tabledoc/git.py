@@ -16,6 +16,23 @@ def _git(root: Path, *args: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def ignored(root: Path, paths: list[str]) -> set[str]:
+    """Those of ``paths`` (under ``root``) that Git ignores and does not track; none outside Git."""
+    if not paths:
+        return set()
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "check-ignore", "-z", "--stdin"],
+            input="\0".join(paths) + "\0",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        return set()
+    return {p for p in done.stdout.split("\0") if p} if done.returncode == 0 else set()
+
+
 def https(url: str) -> str:
     """A remote URL as https, without credentials or `.git`: git@github.com:a/b.git -> https://github.com/a/b."""
     scp = re.fullmatch(r"(?:[^@/]+@)?([^:/]+):(?!//)(.+)", url)
