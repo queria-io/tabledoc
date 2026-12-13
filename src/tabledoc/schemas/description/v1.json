@@ -106,7 +106,7 @@
         "homepage": { "type": "string" },
         "repository": { "type": "string" },
         "language": { "type": "string", "description": "The language of the text written without one, as written." },
-        "issued": { "type": "string" },
+        "issued": { "$ref": "../dataset/v1.json#/$defs/date" },
         "update_frequency": { "enum": ["continuous", "daily", "weekly", "monthly", "quarterly", "yearly", "irregular"] },
         "licenses": { "type": "array", "items": { "$ref": "#/$defs/license" } },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/source_entry" } },
@@ -175,7 +175,7 @@
         "asset": { "type": "boolean" },
         "entity": { "type": "string" },
         "dimension": { "enum": ["categorical", "time"] },
-        "granularity": { "type": "string" },
+        "granularity": { "$ref": "../table/v1.json#/$defs/granularity" },
         "annotations": { "$ref": "#/$defs/annotations" }
       }
     },
@@ -185,7 +185,7 @@
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "agg": { "type": "string" },
+        "agg": { "$ref": "../table/v1.json#/$defs/agg" },
         "expr": { "type": "string" },
         "description": { "type": "string" }
       }

@@ -79,9 +79,20 @@ def walk(root: Path, suffixes: tuple[str, ...]) -> Iterator[Path]:
                 yield entry
 
 
+class _Loader(yaml.SafeLoader):
+    """YAML's safe loader that reads a date (`issued: 2026-10-30`) as the text written, so a
+    date that is not on the calendar is a schema error, not a crash."""
+
+
+_Loader.yaml_implicit_resolvers = {
+    first: [(tag, pattern) for tag, pattern in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+
 def _yaml(path: Path) -> Any:
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8"))
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
     except yaml.YAMLError as exc:
         raise SpecError(f"{path}: not valid YAML: {exc}") from exc
 
@@ -155,7 +166,7 @@ def read_table_files(root: Path, report: Report, models: dict[Path, Key] | None 
         if path.parent == root and path.name == DATASET_FILE:
             continue
         try:
-            record = yaml.safe_load(path.read_text(encoding="utf-8"))
+            record = yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
         except yaml.YAMLError:
             continue
         schema = record.get("$schema") if isinstance(record, dict) else None

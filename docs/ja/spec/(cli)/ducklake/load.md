@@ -18,7 +18,7 @@ fdl commit work.sqlite -m "..." --assets build/assets
 - `--out`: `fdl commit --assets` に渡すフォルダも書きます。`files` テーブルの各ファイルを `files/<path>` に置きます。`--assets <フォルダ>` を付けると、その下のファイル (ビルドが作った asset の列のファイル) を `data/` にリンクします。フォルダは空か前の `load` が書いたもので、fdl だけが書く `.fdl/` の外でなければなりません
 - `--hide-undescribed`: 説明の無いテーブルとビューにも `tables` の行を作り、`hidden` を true にします。dbt が作ったテーブルで、SQL のほかに説明がどこにも書かれていないものも `hidden` を true にします。書き込むスキーマと、`dataset`・`schemas`・`tables`・`columns`・`files` のテーブルをすべて持つスキーマ (以前の load が書いたスキーマなど) のテーブルには行を作りません
 - 説明や主キーにあってカタログに無いテーブルと列、`varchar` でない `asset` の列はエラーです。名前は DuckDB と同じく大文字と小文字を区別せずに照合し、カタログの表記で書きます
-- 列に入らない値 (`YYYY-MM-DD` 以外の `issued` など) と、指す先の行が無い行はエラーです
+- 列に入らない値と、指す先の行が無い行はエラーです。ファイルの決まり (`issued` が日付であることなど) は、`validate` と同じく先に検査します
 - エラー (`--strict` では警告も) があると何も書きません
 - 行は主キーごとに追加・更新・削除するので、`load` は値の違うセルだけを変えます。dbt のビルドが無いとき (説明に `sql` が無いとき) は、各テーブルの `sql`・`source_path`・`table_dependencies` をカタログから引き継ぎます
 - `source_path` はそのテーブルを定義しているファイルの、`repository` のルートからのパス (dbt の `original_file_path` に、Git の作業コピーの中での `tabledoc.yml` のフォルダを前に付けたもの)、`sql` はそのテーブルを作った SQL です。判定できないときはどちらも NULL です。テーブルかビューかは書きません (カタログが持っています)

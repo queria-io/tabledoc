@@ -8,7 +8,7 @@ description: "The commands of tabledoc, the reference implementation: what each 
 The `tabledoc` command is the reference implementation of [the format](/spec#what-it-covers). What this page and the pages after it say (options, environment variables, findings, exit codes, FDL) is how tabledoc works, not part of the format.
 
 - `tabledoc init`: write the files an author starts from, with the tables and columns of a DuckLake catalog ([Starting the files from a catalog](/spec/ducklake/init))
-- `tabledoc validate`: check the author's files
+- `tabledoc validate`: check the author's files. It reads no catalog, so it checks the files against the format and against dbt's build, not against the tables; `tabledoc load` checks that every table and column described is in the catalog
 - `tabledoc load`: check them and write the description into the tables of a DuckLake catalog ([Writing into a DuckLake catalog](/spec/ducklake/load))
 - `tabledoc dump`: write the files of the description a catalog holds ([Writing the files from a catalog](/spec/ducklake/dump))
 - `tabledoc export --json`: check them and write the description as one JSON document ([Reading as JSON](/spec/json))

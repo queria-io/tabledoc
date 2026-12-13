@@ -8,7 +8,7 @@ description: "参照実装 tabledoc のコマンド、共通のオプション�
 `tabledoc` コマンドは[形式](/ja/spec#仕様が定めるもの)の参照実装です。このページとこれ以降のページが定めること (オプション、環境変数、検査結果、終了コード、FDL) は tabledoc の動作で、形式には含みません。
 
 - `tabledoc init`: DuckLake のカタログのテーブルと列から、書き手が書き始めるファイルを作ります ([カタログからファイルのひな形を作る](/ja/spec/ducklake/init))
-- `tabledoc validate`: 書き手のファイルを検査します
+- `tabledoc validate`: 書き手のファイルを検査します。カタログは読まないため、形式と dbt のビルドに合うかを検査し、テーブルとは照らし合わせません。説明したテーブルと列がすべてカタログにあるかは `tabledoc load` が検査します
 - `tabledoc load`: 検査してから、説明を DuckLake のカタログのテーブルに書きます ([DuckLake のカタログに書く](/ja/spec/ducklake/load))
 - `tabledoc dump`: カタログが持つ説明のファイルを書きます ([カタログからファイルを書く](/ja/spec/ducklake/dump))
 - `tabledoc export --json`: 検査してから、説明を 1 つの JSON として書き出します ([JSON で読む](/ja/spec/json))

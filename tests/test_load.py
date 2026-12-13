@@ -261,7 +261,7 @@ def test_a_column_not_in_the_catalog_is_an_error(write, catalog):
     (root / "sales" / "extra.tabledoc.yml").write_text(TABLE + "primary_key: [z]\ncolumns: [{name: y}]\n", encoding="utf-8")
     report = Report()
     assert run(root, catalog, report) is None
-    assert [f.code for f in report.findings] == ["column-missing", "column-missing"]
+    assert [f.code for f in report.findings] == ["key-not-listed", "column-missing", "column-missing"]
 
 
 def test_refuses_a_folder_it_did_not_write(write, catalog, tmp_path):
@@ -324,14 +324,18 @@ def test_names_of_licenses_sources_and_contributors_are_in_one_language(write, c
     assert [f.code for f in report.findings] == ["schema-violation"]
 
 
-def test_a_value_the_table_cannot_hold_is_an_error(write, catalog):
+def test_an_issued_that_is_not_a_date_fails_before_the_catalog_is_touched(write, catalog):
     root = project(write)
     (root / "tabledoc.yml").write_text(DATASET + "name: shop\nissued: 2026-10\n", encoding="utf-8")
     report = Report()
     assert run(root, catalog, report) is None
-    assert [f.message for f in report.findings if f.code == "value-type"] == [
-        "_tabledoc.dataset issued: value cannot be written as DATE",
-    ]
+    assert [f.code for f in report.findings] == ["schema-violation"]
+
+
+def test_a_value_the_table_cannot_hold_is_unfit():
+    found = {name: [] for name in tables.TABLES}
+    found["dataset"] = [{"key": "issued", "value": "2026-02-30"}]
+    assert tables.unfit(found) == [("_tabledoc.dataset issued", "value", "DATE")]
 
 
 def test_names_are_written_as_the_catalog_spells_them(write, catalog):

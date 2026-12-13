@@ -61,7 +61,7 @@ Cancelled orders are kept, with `status` set to `cancelled`.
 tabledoc validate
 ```
 
-It prints the errors and warnings, and exits with 1 when there are errors. Run it in CI so that a description that does not match fails like a test.
+It prints the errors and warnings, and exits with 1 when there are errors. Run it in CI so that a description that breaks the format fails like a test. It reads no catalog: `tabledoc load` checks that the tables and columns described are there.
 
 ## Write it out
 
