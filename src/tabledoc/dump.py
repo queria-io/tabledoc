@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import posixpath
+import re
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -68,19 +69,31 @@ def dataset_name(source: Source, held: str | None = None) -> str:
     return Path(source.catalog.removeprefix("ducklake:")).name.split(".")[0]
 
 
-def fetch(base: str, sha256: str) -> bytes:
-    """The file whose content has ``sha256``, from ``base``; checked against it."""
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def fetch(base: str, sha256: str, size: int | None = None) -> bytes:
+    """The file whose content has ``sha256``, from ``base``; checked against it.
+
+    With ``size`` (the bytes the files table gives), no more than that is read.
+    """
+    if not isinstance(sha256, str) or not _SHA256.fullmatch(sha256):
+        raise SpecError(f"{sha256!r} is not a sha256")
     location = f"{base.rstrip('/')}/{sha256}"
+    limit = size + 1 if isinstance(size, int) and size >= 0 else -1
     try:
         if location.startswith(("http://", "https://")):
             with urllib.request.urlopen(location, timeout=60) as response:
-                body = response.read()
+                body = response.read(limit)
         elif "://" in location:
             raise SpecError(f"cannot read {location}; give a folder or an http(s) URL with --files")
         else:
-            body = Path(location).read_bytes()
+            with Path(location).open("rb") as file:
+                body = file.read(limit)
     except OSError as exc:
         raise SpecError(f"cannot read {location}: {exc}") from exc
+    if limit >= 0 and len(body) != size:
+        raise SpecError(f"{location} does not hold the file whose sha256 is {sha256}: it is not {size} bytes")
     if hashlib.sha256(body).hexdigest() != sha256:
         raise SpecError(f"{location} does not hold the file whose sha256 is {sha256}")
     return body
@@ -290,6 +303,39 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
     }
 
 
+#: Names Windows keeps for devices: no file can be written as one, with any extension.
+_DEVICE = re.compile(r"(con|prn|aux|nul|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?", re.IGNORECASE)
+#: Files tabledoc or dbt reads as settings when they are found in a folder.
+_SETTINGS = {DATASET_FILE, "dbt_project.yml", "profiles.yml"}
+
+
+def _unsafe(path: str, settings: bool = True) -> str | None:
+    """Why ``path`` is not written under the folder; None when it may be.
+
+    It has to stay under the folder on every system, and cannot be a hidden file or
+    folder (`.git/`, `.github/`, `.env`). With ``settings`` (a file of the files table),
+    it cannot be a file tabledoc or dbt reads as settings either.
+    """
+    if normalized(path) != path:
+        return "not a path under the folder"
+    parts = path.split("/")
+    if any(c in path for c in "\\:") or any(ord(c) < 32 for c in path):
+        return "a path with \\, : or a control character"
+    if any(p.startswith(".") for p in parts):
+        return "a hidden file or folder"
+    if any(_DEVICE.fullmatch(p) or p != p.rstrip(" .") for p in parts):
+        return "a name Windows cannot write"
+    if settings and (parts[-1] in _SETTINGS or parts[-1].endswith(TABLE_SUFFIX)):
+        return "a file tabledoc or dbt reads as settings"
+    return None
+
+
+def _through_link(out: Path, path: str) -> bool:
+    """Whether writing ``path`` under ``out`` would pass through a symbolic link."""
+    parts = path.split("/")
+    return any((out / "/".join(parts[: i + 1])).is_symlink() for i in range(len(parts)))
+
+
 def _held_name(found: tables.Rows) -> str | None:
     return next((r["value"] for r in found.get("dataset") or [] if r.get("key") == "name"), None)
 
@@ -342,16 +388,20 @@ def dump(source: Source, out: Path, *, force: bool = False) -> list[str]:
         for path, record in documents(found, dataset_name(source, _held_name(found))).items()
     }
     entries = sorted(found.get("files") or [], key=lambda f: f["path"])
+    for path, settings in [*((p, False) for p in texts), *((f["path"], True) for f in entries)]:
+        why = _unsafe(path, settings) if isinstance(path, str) else "not a path"
+        if why:
+            raise SpecError(f"{source.catalog} names the file {path!r}, {why}; nothing is written")
     for path in [*texts, *(f["path"] for f in entries)]:
-        if normalized(path) != path:
-            raise SpecError(f"{source.catalog} names the file {path}, which is not a path under {out}")
+        if _through_link(out, path):
+            raise SpecError(f"{path} in {out} is or is under a symbolic link; nothing is written")
     clash = sorted(p for p in [*texts, *(f["path"] for f in entries)] if (out / p).exists())
     if clash and not force:
         raise SpecError(f"{', '.join(clash)} already in {out}; give --force to replace them")
     base = files_base(source)
     if entries and base is None:
         raise SpecError("give where the files are: --files, or a catalog fdl clone made")
-    for path, body in [*texts.items(), *((f["path"], fetch(base or "", f["sha256"])) for f in entries)]:
+    for path, body in [*texts.items(), *((f["path"], fetch(base or "", f["sha256"], f.get("bytes"))) for f in entries)]:
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)

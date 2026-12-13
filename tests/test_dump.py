@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
 
 from tabledoc import Options, tables
 from tabledoc.cli import main
-from tabledoc.dump import Source, dump
+from tabledoc.dump import Source, _unsafe, dump, fetch
 from tabledoc.load import ALIAS, Target, attached, load
 from tabledoc.report import Report, SpecError
 
@@ -153,6 +154,64 @@ def test_dump_refuses_a_path_outside_the_folder(loaded, tmp_path):
     with pytest.raises(SpecError, match="escaped"):
         dump(Source(catalog[0], files.as_posix(), "shop"), tmp_path / "dumped")
     assert not (tmp_path / "escaped.md").exists()
+
+
+@pytest.mark.parametrize(
+    "path", [".github/workflows/ci.yml", ".env", "tabledoc.yml", "other.tabledoc.yml", "dbt_project.yml", "C:/x.md"]
+)
+def test_dump_refuses_a_file_it_should_not_write(loaded, tmp_path, path):
+    catalog, files = loaded
+    with attached(*catalog) as con:
+        con.execute(f"UPDATE lake._tabledoc.files SET path = '{path}' WHERE path = 'method.md'")
+    out = tmp_path / "dumped"
+    with pytest.raises(SpecError, match="nothing is written"):
+        dump(Source(catalog[0], files.as_posix(), "shop"), out)
+    assert not out.exists()
+
+
+def test_dump_does_not_write_through_a_link(loaded, tmp_path):
+    catalog, files = loaded
+    out = tmp_path / "dumped"
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    out.mkdir()
+    (out / "docs").symlink_to(elsewhere)
+    with pytest.raises(SpecError, match="symbolic link"):
+        dump(Source(catalog[0], files.as_posix(), "shop"), out, force=True)
+    assert not any(elsewhere.iterdir())
+
+
+@pytest.mark.parametrize(
+    "path, why",
+    [
+        ("README.md", None),
+        ("sales/orders/README.md", None),
+        ("../x.md", "not a path"),
+        ("/etc/x", "not a path"),
+        ("a\\b.md", "\\"),
+        ("C:/x.md", "\\"),
+        (".git/config", "hidden"),
+        ("docs/.env", "hidden"),
+        ("con.txt", "Windows"),
+        ("docs/x. ", "Windows"),
+        ("profiles.yml", "settings"),
+        ("sales/orders.tabledoc.yml", "settings"),
+    ],
+)
+def test_which_paths_dump_writes(path, why):
+    found = _unsafe(path)
+    assert (found is None) if why is None else (why in found)
+
+
+def test_fetch_reads_no_more_than_the_files_table_gives(tmp_path):
+    body = b"twelve bytes"
+    sha256 = hashlib.sha256(body).hexdigest()
+    (tmp_path / sha256).write_bytes(body)
+    assert fetch(tmp_path.as_posix(), sha256, len(body)) == body
+    with pytest.raises(SpecError, match="bytes"):
+        fetch(tmp_path.as_posix(), sha256, 4)
+    with pytest.raises(SpecError, match="not a sha256"):
+        fetch(tmp_path.as_posix(), "../" + sha256)
 
 
 def test_dump_does_not_make_a_catalog(tmp_path):
