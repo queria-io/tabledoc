@@ -76,6 +76,55 @@
     "share_alike": false,
     "attribution_required": true
   },
+  "CC-BY-3.0-AU": {
+    "url": "https://creativecommons.org/licenses/by/3.0/au/",
+    "title": "Creative Commons Attribution 3.0 Australia",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
+  "OGL-UK-3.0": {
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "title": "Open Government Licence v3.0",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
+  "OGL-Canada-2.0": {
+    "url": "https://open.canada.ca/en/open-government-licence-canada",
+    "title": "Open Government Licence – Canada",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
+  "etalab-2.0": {
+    "url": "https://www.data.gouv.fr/pages/legal/licences/etalab-2-0",
+    "title": "Licence Ouverte 2.0",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
+  "DL-DE-BY-2.0": {
+    "url": "https://www.govdata.de/dl-de/by-2-0",
+    "title": "Datenlizenz Deutschland – Namensnennung – Version 2.0",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
+  "DL-DE-ZERO-2.0": {
+    "url": "https://www.govdata.de/dl-de/zero-2-0",
+    "title": "Datenlizenz Deutschland – Zero – Version 2.0",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": false
+  },
+  "OGDL-Taiwan-1.0": {
+    "url": "https://data.gov.tw/license",
+    "title": "政府資料開放授權條款－第1版",
+    "commercial_use": true,
+    "share_alike": false,
+    "attribution_required": true
+  },
   "public-domain": {
     "url": "https://en.wikipedia.org/wiki/Public_domain",
     "title": "Public Domain",
