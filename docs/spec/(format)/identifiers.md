@@ -5,9 +5,10 @@ sidebar:
 description: "The code systems tabledoc knows by name, for the entity of a column: their forms and how the forms relate."
 ---
 
-A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. All of them are code systems of Japan for now. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
+A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. The names without a country prefix are code systems of Japan. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
 
 - A column whose `entity` is one of these names links to its section here, on the table's page
+- A code system of another country is named with that country's ISO 3166-1 alpha-2 code in lower case, a dot and the name (`au.sa1`, `us.geoid`), so it never takes a name of Japan's. Such names are added to this page as datasets use them
 - Another name is allowed. tabledoc notes it as info, since another dataset may use the same name for another code system
 - One code system can have values of more than one form, told apart by the number of digits. A longer form that starts with a shorter one holds that shorter code in its first digits: the first 5 digits of a 6-digit `city` code are its 5-digit code. To join columns of different forms, compare that many leading digits
 - Codes are text: keep the leading zeros (`01100`, not `1100`)
