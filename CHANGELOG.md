@@ -1,6 +1,54 @@
 # CHANGELOG
 
 
+## v0.17.0 (2026-12-13)
+
+### Features
+
+- Take ISO 3166-2 subdivisions in spatial_coverage
+  ([#39](https://github.com/queria-io/tabledoc/pull/39),
+  [`00372e5`](https://github.com/queria-io/tabledoc/commit/00372e57db6d458b638e1017fc7e0ff4656403df))
+
+* feat: write the description as JSON with tabledoc export --json
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs: split the specification into the format and the tabledoc command
+
+The pages of the format (files, documents, semantics, identifiers, dbt, the tables, JSON) and those
+  of the reference implementation (commands, Python, Markdown, site, load, init, dump) are now two
+  groups in the sidebar. Their URLs do not change. The overview says what conforms: files, readers
+  and writers of the tables, and that options, environment variables, findings, exit codes and FDL
+  are tabledoc's own. A new Commands page holds the commands, shared options, environment variables
+  and exit codes, and the format pages no longer name options.
+
+* feat!: check issued, granularity and agg against fixed values
+
+issued has to be a date on the calendar, granularity one of dbt's time granularities and agg one of
+  dbt's aggregation types; any other value is a schema error in validate, as it was only at load
+  (issued) or never. YAML dates are read as the text written, so 2026-02-30 is an error, not a
+  crash. A primary key column missing from the columns a table lists is a warning. The docs no
+  longer say validate checks the files against the tables: load does.
+
+* test: expect the warning for a key column not among the columns
+
+* feat: take ISO 3166-2 subdivisions in spatial_coverage
+
+An area can now be a subdivision of any country (JP-13, US-CA) besides a country and a Japanese
+  municipality code. The format says which forms an area takes, and that the identifiers tabledoc
+  knows are Japan's for now.
+
+---------
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.16.0 (2026-12-13)
 
 ### Documentation
