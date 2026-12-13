@@ -1,6 +1,94 @@
 # CHANGELOG
 
 
+## v0.16.0 (2026-12-13)
+
+### Documentation
+
+- Split the specification into the format and the tabledoc command
+  ([#37](https://github.com/queria-io/tabledoc/pull/37),
+  [`82bc326`](https://github.com/queria-io/tabledoc/commit/82bc326f4742bd719c1af5e8dd4116e51ea1ba77))
+
+* feat: write the description as JSON with tabledoc export --json
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs: split the specification into the format and the tabledoc command
+
+The pages of the format (files, documents, semantics, identifiers, dbt, the tables, JSON) and those
+  of the reference implementation (commands, Python, Markdown, site, load, init, dump) are now two
+  groups in the sidebar. Their URLs do not change. The overview says what conforms: files, readers
+  and writers of the tables, and that options, environment variables, findings, exit codes and FDL
+  are tabledoc's own. A new Commands page holds the commands, shared options, environment variables
+  and exit codes, and the format pages no longer name options.
+
+---------
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+### Features
+
+- Check issued, granularity and agg against fixed values
+  ([#38](https://github.com/queria-io/tabledoc/pull/38),
+  [`e7099ca`](https://github.com/queria-io/tabledoc/commit/e7099cab65aead3fdfb667e1c4bc38479cd19b22))
+
+* feat: write the description as JSON with tabledoc export --json
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs: split the specification into the format and the tabledoc command
+
+The pages of the format (files, documents, semantics, identifiers, dbt, the tables, JSON) and those
+  of the reference implementation (commands, Python, Markdown, site, load, init, dump) are now two
+  groups in the sidebar. Their URLs do not change. The overview says what conforms: files, readers
+  and writers of the tables, and that options, environment variables, findings, exit codes and FDL
+  are tabledoc's own. A new Commands page holds the commands, shared options, environment variables
+  and exit codes, and the format pages no longer name options.
+
+* feat!: check issued, granularity and agg against fixed values
+
+issued has to be a date on the calendar, granularity one of dbt's time granularities and agg one of
+  dbt's aggregation types; any other value is a schema error in validate, as it was only at load
+  (issued) or never. YAML dates are read as the text written, so 2026-02-30 is an error, not a
+  crash. A primary key column missing from the columns a table lists is a warning. The docs no
+  longer say validate checks the files against the tables: load does.
+
+* test: expect the warning for a key column not among the columns
+
+---------
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
+## v0.15.0 (2026-12-13)
+
+### Features
+
+- Write the description as JSON with tabledoc export --json
+  ([#36](https://github.com/queria-io/tabledoc/pull/36),
+  [`66e5f66`](https://github.com/queria-io/tabledoc/commit/66e5f668926dab2d912c9d94293c5fcafc7767bf))
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.14.1 (2026-12-13)
 
 ### Bug Fixes
