@@ -33,7 +33,8 @@ The `tabledoc` command is the reference implementation of [the format](/spec#wha
 | --- | --- | --- |
 | `FDL_WORKING` | `init`, `load`, `dump` | The catalog when `--ducklake` is not given: fdl's working metadata |
 | `FDL_DATA_PATH` | `load` | Where new data files go when `--data-path` is not given |
-| `FDL_TOKEN` | `load` | Sent to fdl's `remote` to read a private dataset's data files |
+| `FDL_TOKEN` | `load` | Sent to fdl's `remote` and the URLs under it, to read a private dataset's data files |
+| `FDL_TOKEN_URL` | `load` | When set, `FDL_TOKEN` is sent only to a `remote` under this URL (the same scheme and host, and a path at or below its own), as fdl does |
 | `DBT_PROFILES_DIR` | `validate`, `load`, `export` | The folder of dbt's `profiles.yml` when `--profiles` is not given |
 
 ## Findings and exit codes

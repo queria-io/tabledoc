@@ -33,7 +33,8 @@ description: "参照実装 tabledoc のコマンド、共通のオプション�
 | --- | --- | --- |
 | `FDL_WORKING` | `init`・`load`・`dump` | `--ducklake` が無いときのカタログ。fdl の作業用のメタデータです |
 | `FDL_DATA_PATH` | `load` | `--data-path` が無いときの、新しいデータファイルの置き場所 |
-| `FDL_TOKEN` | `load` | 非公開のデータセットのデータファイルを読むために、fdl の `remote` に送ります |
+| `FDL_TOKEN` | `load` | 非公開のデータセットのデータファイルを読むために、fdl の `remote` とその下の URL に送ります |
+| `FDL_TOKEN_URL` | `load` | あるときは、`FDL_TOKEN` をこの URL の下にある `remote` (スキームとホストが同じで、パスが同じかその下) にだけ送ります。fdl と同じ決まりです |
 | `DBT_PROFILES_DIR` | `validate`・`load`・`export` | `--profiles` が無いときの、dbt の `profiles.yml` のフォルダ |
 
 ## 検査結果と終了コード

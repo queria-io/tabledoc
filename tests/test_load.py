@@ -493,6 +493,34 @@ def test_sends_fdl_token_to_the_remote_of_a_working_metadata(tmp_path, monkeypat
     assert remote_secret(str(catalog)) is None
 
 
+@pytest.mark.parametrize(
+    ("remote", "allowed", "scope"),
+    [
+        ("https://data.example/d", None, "https://data.example/d/"),
+        ("https://data.example/d/", "https://data.example/", "https://data.example/d/"),
+        ("https://data.example/d/", "https://data.example/d", "https://data.example/d/"),
+        ("https://data.example/d/", "https://other.example/", None),
+        ("https://data.example/d/", "http://data.example/", None),
+        ("https://data.example/d-2/", "https://data.example/d", None),
+        ("https://data.example.evil/d/", "https://data.example/", None),
+    ],
+)
+def test_fdl_token_goes_only_where_fdl_token_url_allows(tmp_path, monkeypatch, remote, allowed, scope):
+    from tabledoc.load import remote_secret
+
+    catalog = tmp_path / "work.sqlite"
+    (tmp_path / "work.sqlite.fdl").mkdir()
+    status = {"remote": remote, "base": None, "data_path": "/tmp/d/"}
+    monkeypatch.setattr("tabledoc.fdl_state.call", lambda args: json.dumps(status))
+    monkeypatch.setenv("FDL_TOKEN", "tk")
+    if allowed:
+        monkeypatch.setenv("FDL_TOKEN_URL", allowed)
+    else:
+        monkeypatch.delenv("FDL_TOKEN_URL", raising=False)
+    found = remote_secret(str(catalog))
+    assert found == (f"CREATE SECRET tabledoc_remote (TYPE http, BEARER_TOKEN 'tk', SCOPE '{scope}')" if scope else None)
+
+
 def test_unlisted_leaves_out_a_description_an_earlier_tabledoc_wrote(write, catalog):
     root = project(write)
     sql(catalog, "CREATE SCHEMA lake._queria; CREATE TABLE lake._queria.dataset (id VARCHAR);"
