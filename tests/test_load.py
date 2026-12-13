@@ -440,7 +440,13 @@ def test_drops_a_column_an_earlier_tabledoc_wrote(write, catalog):
     assert ("materialized",) not in found
 
 
-def test_repository_comes_from_git_and_source_path_from_its_root(write, catalog):
+@pytest.mark.parametrize(("origin", "repository"), [
+    ("git@github.com:example/shop.git", "https://github.com/example/shop"),
+    ("/tmp/source/shop", None),
+    ("../source/shop", None),
+    ("file:///tmp/source/shop", None),
+])
+def test_repository_comes_from_git_and_source_path_from_its_root(write, catalog, origin, repository):
     import subprocess
 
     nodes = {
@@ -458,12 +464,12 @@ def test_repository_comes_from_git_and_source_path_from_its_root(write, catalog)
     }
     top = write({"ds/tabledoc.yml": DATASET + "name: shop\n", "ds/dbt_project.yml": "name: p\n",
                  "ds/target/manifest.json": json.dumps({"nodes": nodes})})
-    for args in (["init", "-q"], ["remote", "add", "origin", "git@github.com:example/shop.git"]):
+    for args in (["init", "-q"], ["remote", "add", "origin", origin]):
         subprocess.run(["git", "-C", str(top), *args], check=True)
     subprocess.run(["git", "-C", str(top), "-c", "user.name=t", "-c", "user.email=t@example.com",
                     "commit", "-q", "--allow-empty", "-m", "x"], check=True)
     load(Options(top / "ds"), Target(*catalog), Report())
-    assert held(catalog, "dataset", "key", "value")[-1] == ("repository", "https://github.com/example/shop")
+    assert dict(held(catalog, "dataset", "key", "value")).get("repository") == repository
     assert held(catalog, "tables", "table_name", "source_path") == [("extra", "ds/models/extra.sql")]
 
 

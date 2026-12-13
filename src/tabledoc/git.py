@@ -33,10 +33,11 @@ def source(root: Path) -> dict[str, Any] | None:
     if top is None or commit is None:
         return None
     remote = _git(root, "remote", "get-url", "origin")
+    repository = https(remote) if remote else ""
     status = _git(root, "status", "--porcelain")
     path = root.resolve().relative_to(Path(top).resolve()).as_posix()
     return {
-        **({"repository": https(remote)} if remote else {}),
+        **({"repository": repository} if repository.startswith("https://") else {}),
         "commit": commit,
         "path": "" if path == "." else path,
         "dirty": bool(status),
