@@ -153,7 +153,7 @@ def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
         + "name: shop\ntitle: Shop\ndescription: Sales of a shop. </script>\nlanguage: en\ntopics: [retail]\n"
         + "issued: 2026-01-01\ntemporal_coverage: {start: 2020}\nspatial_coverage: [JP]\n"
         + "licenses: [CC-BY-4.0]\nsources: [{id: pos, title: POS, url: https://example.com/pos}]\n"
-        + "contributors: [{id: shop, title: The shop, roles: [publisher]}, {id: me, title: Me}]\n"
+        + "contributors: [{id: shop, title: The shop, roles: [publisher]}, {id: me, title: Me}, {id: lab, title: Lab, roles: [author]}]\n"
         + "distributions: [{id: csv, title: CSV, url: https://example.com/orders.csv, format: text/csv}]\n"
         + "schemas: [{name: sales, title: Sales}]\ndocuments: [docs/method.md]\n"
     )
@@ -171,6 +171,7 @@ def test_the_dataset_page_has_the_dataset_as_schema_org_json_ld(write):
     assert ld["isBasedOn"] == [{"@type": "CreativeWork", "name": "POS", "url": "https://example.com/pos"}]
     assert ld["publisher"] == [{"@type": "Organization", "name": "The shop"}]
     assert ld["contributor"] == [{"@type": "Organization", "name": "Me"}]
+    assert ld["creator"] == [{"@type": "Organization", "name": "Lab"}]
     assert ld["distribution"] == [
         {"@type": "DataDownload", "name": "CSV", "contentUrl": "https://example.com/orders.csv", "encodingFormat": "text/csv"}
     ]

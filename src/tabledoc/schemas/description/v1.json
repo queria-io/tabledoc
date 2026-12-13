@@ -72,7 +72,7 @@
         "id": { "type": "string", "minLength": 1 },
         "title": { "type": "string" },
         "url": { "type": "string" },
-        "roles": { "$ref": "#/$defs/strings" }
+        "roles": { "type": "array", "items": { "$ref": "../dataset/v1.json#/$defs/role" } }
       }
     },
     "distribution": {
@@ -90,7 +90,7 @@
     "temporalCoverage": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "start": { "type": ["string", "integer", "null"] }, "end": { "type": ["string", "integer", "null"] } }
+      "properties": { "start": { "$ref": "../dataset/v1.json#/$defs/period" }, "end": { "$ref": "../dataset/v1.json#/$defs/period" } }
     },
     "spatialCoverage": { "$ref": "../dataset/v1.json#/$defs/spatialCoverage" },
     "dataset": {

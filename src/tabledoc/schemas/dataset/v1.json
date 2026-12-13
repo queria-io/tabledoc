@@ -121,7 +121,7 @@
           "id": { "type": "string", "minLength": 1 },
           "title": { "type": "string", "minLength": 1 },
           "url": { "type": "string", "minLength": 1 },
-          "roles": { "$ref": "#/$defs/strings" }
+          "roles": { "type": "array", "items": { "$ref": "#/$defs/role" }, "uniqueItems": true }
         }
       }
     },
@@ -145,12 +145,28 @@
         }
       }
     },
+    "period": {
+      "description": "A year (2020), a month (2020-04) or a day (2020-04-01), as in ISO 8601; null for none.",
+      "oneOf": [
+        { "type": "string", "pattern": "^[0-9]{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?$" },
+        { "type": "integer", "minimum": 1000, "maximum": 9999 },
+        { "type": "null" }
+      ]
+    },
+    "role": {
+      "enum": [
+        "resourceProvider", "custodian", "owner", "user", "distributor", "originator", "pointOfContact",
+        "principalInvestigator", "processor", "publisher", "author", "sponsor", "coAuthor", "collaborator",
+        "editor", "mediator", "rightsHolder", "contributor", "funder", "stakeholder"
+      ],
+      "description": "A role of ISO 19115-1 (CI_RoleCode)."
+    },
     "temporalCoverage": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "start": { "type": ["string", "integer", "null"] },
-        "end": { "type": ["string", "integer", "null"], "description": "Empty while the data is still updated." }
+        "start": { "$ref": "#/$defs/period" },
+        "end": { "$ref": "#/$defs/period", "description": "Empty while the data is still updated." }
       }
     },
     "spatialCoverage": {

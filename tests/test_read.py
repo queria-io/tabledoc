@@ -562,6 +562,24 @@ def test_an_area_in_another_form_is_a_schema_error(write, area):
     assert codes(report) == ["schema-violation"]
 
 
+@pytest.mark.parametrize("period", ["{start: 2020}", "{start: '2020', end: '2024-03'}", "{start: '2020-04-01', end: null}"])
+def test_a_period_is_a_year_a_month_or_a_day(write, period):
+    _, report = run(write({"tabledoc.yml": DATASET + f"name: d\ntemporal_coverage: {period}\n"}))
+    assert not report.failed, report.render()
+
+
+@pytest.mark.parametrize("period", ["{start: FY2020}", "{start: '2020/04'}", "{start: '2020-13'}", "{start: 20}"])
+def test_a_period_in_another_form_is_a_schema_error(write, period):
+    _, report = run(write({"tabledoc.yml": DATASET + f"name: d\ntemporal_coverage: {period}\n"}))
+    assert codes(report) == ["schema-violation"]
+
+
+def test_a_role_outside_iso_19115_is_a_schema_error(write):
+    contributors = "contributors: [{id: me, roles: [rightsHolder]}, {id: you, roles: [maker]}]\n"
+    _, report = run(write({"tabledoc.yml": DATASET + "name: d\n" + contributors}))
+    assert codes(report) == ["schema-violation"]
+
+
 @pytest.mark.parametrize(
     ("path", "url"),
     [

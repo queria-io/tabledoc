@@ -53,7 +53,7 @@ The site's index in the form of [llms.txt](https://llmstxt.org/): the dataset's 
 | `license` | each license as a `CreativeWork`: its `title` (its `id` without one) and `url` |
 | `isBasedOn` | each source as a `CreativeWork`, in the same way |
 | `distribution` | each distribution as a `DataDownload`: `title` as `name`, `url` as `contentUrl`, `format` as `encodingFormat` |
-| `creator`, `publisher`, `contributor` | each contributor as an `Organization` with its `title` and `url`: under `creator` or `publisher` when its `roles` has that role (the first one written), under `contributor` otherwise |
+| `creator`, `publisher`, `contributor` | each contributor as an `Organization` with its `title` and `url`: under `creator` when its first such role is `author` or `originator`, under `publisher` when it is `publisher`, under `contributor` otherwise |
 | `datePublished` | `issued` |
 | `temporalCoverage` | `temporal_coverage` as `<start>/<end>`, with `..` for an open end |
 | `spatialCoverage` | `spatial_coverage` |
