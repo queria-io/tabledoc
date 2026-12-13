@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v0.14.1 (2026-12-13)
+
+### Bug Fixes
+
+- Omit local Git origin from dataset repository metadata
+  ([#35](https://github.com/queria-io/tabledoc/pull/35),
+  [`4873d9e`](https://github.com/queria-io/tabledoc/commit/4873d9e1208e82e38f1830d5a7a04885b7046e2e))
+
+
 ## v0.14.0 (2026-12-10)
 
 ### Features
