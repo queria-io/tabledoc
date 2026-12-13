@@ -5,7 +5,7 @@ sidebar:
 description: "列の entity に書く、tabledoc が名前で知っているコード体系です。コードの形と、形どうしの関係を定めます。"
 ---
 
-列の `entity` には、値を取ったコード体系の名前を書きます ([セマンティクス](/ja/spec/semantics))。次の名前は、どのデータセットでも同じコード体系を指します。同じ名前を書いた列は、データセットをまたいで結合できます。tabledoc はこれを [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json) に持っています。
+列の `entity` には、値を取ったコード体系の名前を書きます ([セマンティクス](/ja/spec/semantics))。次の名前は、どのデータセットでも同じコード体系を指します。同じ名前を書いた列は、データセットをまたいで結合できます。いまはどれも日本のコード体系です。tabledoc はこれを [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json) に持っています。
 
 - `entity` がこれらの名前の列は、テーブルのページでこのページの該当する節にリンクします
 - ほかの名前も書けます。ほかのデータセットが同じ名前を別のコード体系に使うことがあるので、tabledoc は info として知らせます
@@ -21,6 +21,8 @@ description: "列の entity に書く、tabledoc が名前で知っているコ�
 | 2 | | 都道府県コード (JIS X 0401)。`01` から `47` |
 | 5 | 2 | 都道府県の標準地域コード。都道府県コードと `000` |
 | 6 | 2 | 都道府県の団体コード。都道府県コード、`000`、検査数字 |
+
+都道府県コード `13` は、ISO 3166-2 では `JP-13` です。[`spatial_coverage`](/ja/spec/files#地域) はこの形で書きます。
 
 ## city
 

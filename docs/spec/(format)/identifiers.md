@@ -5,7 +5,7 @@ sidebar:
 description: "The code systems tabledoc knows by name, for the entity of a column: their forms and how the forms relate."
 ---
 
-A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
+A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. All of them are code systems of Japan for now. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
 
 - A column whose `entity` is one of these names links to its section here, on the table's page
 - Another name is allowed. tabledoc notes it as info, since another dataset may use the same name for another code system
@@ -21,6 +21,8 @@ A prefecture of Japan. [Local government codes](https://www.soumu.go.jp/denshiji
 | 2 | | Prefecture code (JIS X 0401), `01` to `47` |
 | 5 | 2 | Standard area code of the prefecture: the prefecture code and `000` |
 | 6 | 2 | Local government code of the prefecture: the prefecture code, `000` and a check digit |
+
+The prefecture code `13` is `JP-13` in ISO 3166-2, the form [`spatial_coverage`](/spec/files#coverage) takes.
 
 ## city
 
