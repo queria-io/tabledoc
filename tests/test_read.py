@@ -7,6 +7,7 @@ import pytest
 
 from tabledoc import Options, read
 from tabledoc.report import Report, SpecError
+from tabledoc.schemas import DESCRIPTION, check
 
 DATASET = "$schema: https://tabledoc.queria.io/schemas/dataset/v1.json\n"
 TABLE = "$schema: https://tabledoc.queria.io/schemas/table/v1.json\n"
@@ -16,7 +17,16 @@ def run(root, **kwargs):
     report = Report()
     d = read(Options(root, with_source=False, **kwargs), report)
     document = {"dataset": d.dataset, "schemas": d.schemas, "tables": d.tables, "files": [f.entry() for f in d.files]}
+    if not report.failed:
+        # What tabledoc export --json writes holds to its schema, whatever was read.
+        conforms(d.to_dict())
     return document, report
+
+
+def conforms(record):
+    checked = Report()
+    check(record, DESCRIPTION, None, checked)
+    assert not checked.failed, checked.render()
 
 
 def codes(report):

@@ -14,6 +14,8 @@ FOLDER = Path(__file__).parent / "schemas"
 BASE = "https://tabledoc.queria.io/schemas/"
 DATASET = BASE + "dataset/v1.json"
 TABLE = BASE + "table/v1.json"
+#: What tabledoc export --json writes: the description as tabledoc reads it.
+DESCRIPTION = BASE + "description/v1.json"
 
 @cache
 def _registry():

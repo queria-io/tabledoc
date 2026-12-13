@@ -51,6 +51,21 @@ class Description:
     #: of FDL's tables.json: ``{name: {"url": …}}`` (from dbt's profiles.yml).
     dependencies: dict[str, dict[str, str]] | None = None
 
+    def to_dict(self) -> dict[str, Any]:
+        """The description as one JSON document, as `tabledoc export --json` writes it
+        (schemas/description/v1.json): `source` and `dependencies` only when there are any."""
+        from .schemas import DESCRIPTION
+
+        return {
+            "$schema": DESCRIPTION,
+            "dataset": self.dataset,
+            "schemas": self.schemas,
+            "tables": self.tables,
+            "files": [f.entry() for f in self.files],
+            **({"source": self.source} if self.source is not None else {}),
+            **({"dependencies": self.dependencies} if self.dependencies else {}),
+        }
+
     def content(self, file: files.File) -> bytes:
         """What goes into the dataset for ``file``: its bytes, with a Markdown document's
         relative links following the files that moved."""

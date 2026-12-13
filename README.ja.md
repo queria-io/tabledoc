@@ -10,6 +10,7 @@ tabledoc は、データセットのテーブルを人と AI が読める形に�
 - semantic (識別子・ディメンション・メトリクス) は dbt のセマンティックレイヤーの書き方に合わせています
 - dbt のプロジェクトでは、説明・SQL・依存関係を `target/manifest.json` から取ります
 - Python からは `tabledoc.read` で、検査した説明を読めます。ガイドとそこから参照するファイルはパスと sha256 で並べます
+- `tabledoc export --json <ファイル>` は、説明を 1 つの JSON として書き出します。JSON Schema があり、ほかのプログラムが読めます
 - `tabledoc export --markdown <フォルダ>` は、テーブルごとに Markdown のファイルを 1 つ (列、semantic、主キー、依存関係、SQL、ガイド) と、それらを一覧にするデータセットのファイルを書き出します。AI アシスタントや人がそのまま読めます
 - `tabledoc export --site <フォルダ>` は、データセットの静的サイトを書き出します。その Markdown のファイルごとに HTML のページを隣に置き、`llms.txt` と検索の索引も書きます
 - 同じ説明をテーブルでも表せます。スキーマ `_tabledoc` の第三正規形のテーブルで、SQL のデータベースならデータの隣に置けます。`tabledoc load` はそれを DuckLake のカタログに書き、説明はデータと一緒にバージョン管理されます ([FDL](https://fdl.queria.io) など)。`tabledoc dump` はそこからファイルを書き戻します
