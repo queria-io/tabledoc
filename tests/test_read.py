@@ -628,13 +628,18 @@ def test_a_role_outside_iso_19115_is_a_schema_error(write):
         ("ducklake:https://lake.example/catalog.ducklake", "https://lake.example/catalog.ducklake"),
         ("ducklake:postgres:dbname=lake", None),
         ("ducklake:local.ducklake", None),
+        ("ducklake:https://bot:secret@data.example/boj/metadata.db", "https://data.example/boj/"),
+        ("ducklake:https://data.example/boj/versions/v1/metadata.db?token=secret", "https://data.example/boj/"),
+        ("ducklake:https://lake.example/catalog.ducklake?sig=secret#part", "https://lake.example/catalog.ducklake"),
+        ("ducklake:https://{{ env_var('USER') }}:{{ env_var('PASS') }}@data.example/boj/metadata.db", "https://data.example/boj/"),
     ],
 )
 def test_another_dataset_is_named_by_the_url_of_its_catalog(path, url):
     from tabledoc import dbt
 
     profiles = {"p": {"target": "t", "outputs": {"t": {"attach": [{"alias": "other", "path": path}]}}}}
-    assert dbt.dependencies(profiles, {}) == ({"other": url} if url else {})
+    env = {"USER": "bot", "PASS": "secret"}
+    assert dbt.dependencies(profiles, env) == ({"other": url} if url else {})
 
 
 def test_a_distribution_says_which_tables_it_holds(write):
