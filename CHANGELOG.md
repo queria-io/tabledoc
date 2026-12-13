@@ -1,6 +1,23 @@
 # CHANGELOG
 
 
+## v0.15.0 (2026-12-13)
+
+### Features
+
+- Write the description as JSON with tabledoc export --json
+  ([#36](https://github.com/queria-io/tabledoc/pull/36),
+  [`66e5f66`](https://github.com/queria-io/tabledoc/commit/66e5f668926dab2d912c9d94293c5fcafc7767bf))
+
+tabledoc export --json <file> (- for standard output) checks the files as validate does and writes
+  the description as one JSON document: what tabledoc.read returns, with text always as maps by
+  language, licenses and sources as whole entries, and documents by their paths in the dataset. The
+  document holds to the new JSON Schema description/v1.json, served with the others.
+  Description.to_dict() gives the same document in Python.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+
+
 ## v0.14.1 (2026-12-13)
 
 ### Bug Fixes
