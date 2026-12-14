@@ -21,3 +21,16 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --python ${{ matrix.python }}
       - run: uv run --no-sync pytest -q
+
+  entities:
+    # entities.json is a copy of queria-io/vocabulary's entities: fail when it falls behind.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: queria-io/vocabulary
+          path: vocabulary
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run --no-sync python scripts/entities.py vocabulary --check
