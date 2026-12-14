@@ -294,8 +294,9 @@ def _schemas(record: dict[str, Any], tables: list[source.Table]) -> list[dict[st
         for s in (written if isinstance(written, list) else [])
         if isinstance(s, dict) and s.get("name")
     ]
-    names = {s["name"] for s in listed}
-    return listed + [{"name": n} for n in sorted({t.schema for t in tables} - names)]
+    names = {s["name"].lower() for s in listed}
+    inferred = {t.schema for t in tables if t.schema.lower() not in names}
+    return listed + [{"name": n} for n in sorted(inferred)]
 
 
 def _local(entry: Any, root: Path, where: Path, report: Report) -> str | None:

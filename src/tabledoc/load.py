@@ -18,7 +18,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import fdl_state, tables
+from . import fdl_state, shape, tables
 from .declare import declare
 from .description import MANIFEST_MISSING, Description, Options, read
 from .report import Finding, Level, Report, SpecError
@@ -294,11 +294,13 @@ def load(options: Options, target: Target, report: Report, *, strict: bool = Fal
             # Without a dbt build, the SQL and dependencies stay as the catalog has them.
             carried = tables.read(con, ALIAS, schema)
             undescribed = in_catalog | views if target.hide_undescribed else None
-            if _keeps_dbt_sql(description, carried, undescribed):
+            hidden_schemas = shape.hidden_schemas(description.schemas)
+            hidden_relations = {key for key in columns if key[0].lower() in hidden_schemas}
+            if _keeps_dbt_sql(description, carried, (undescribed or set()) | hidden_relations):
                 _carried_over(report)
             if strict and _warned(report):
                 return None
-            found = tables.rows(description, carried, undescribed, views)
+            found = tables.rows(description, carried, undescribed, views, hidden_relations=hidden_relations)
             for wrong in tables.dangling(found, schema):
                 report.error("dangling-row", wrong, description.root)
             if report.failed:

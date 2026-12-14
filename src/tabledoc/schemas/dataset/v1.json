@@ -39,6 +39,7 @@
           "description": { "$ref": "#/$defs/text" },
           "topics": { "$ref": "#/$defs/texts" },
           "synonyms": { "$ref": "#/$defs/texts" },
+          "hidden": { "type": "boolean", "description": "True keeps all tables and views in this schema out of lists and search. Default false." },
           "documents": { "$ref": "#/$defs/paths", "description": "Paths of the schema's documents, relative to the root. They go into the schema's folder by file name; README.md is its guide." }
         }
       }

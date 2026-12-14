@@ -256,6 +256,9 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         **({"image": values["image"]} if values.get("image") else {}),
     }
     written: dict[str, dict[str, Any]] = {}
+    schema_visibility = {
+        row["schema_name"]: row["hidden"] for row in found.get("schemas") or [] if "hidden" in row
+    }
     described_tables = sorted(found.get("tables") or [], key=lambda t: (t["schema_name"], t["table_name"]))
     for table in described_tables:
         schema, table_name = table["schema_name"], table["table_name"]
@@ -277,6 +280,8 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         docs = _documents(paths, f"{schema}/{table_name}")
         if set(record) == {"hidden"} and not (own or own_metrics or docs):
             continue  # a row `load --hide-undescribed` wrote for a table with no description
+        if schema_visibility.get(schema) is True:
+            record.pop("hidden", None)  # Restored by the schema setting on load.
         written[f"{schema}/{table_name}{TABLE_SUFFIX}"] = {
             "$schema": schemas.TABLE,
             **record,
@@ -286,9 +291,14 @@ def documents(found: tables.Rows, name: str) -> dict[str, dict[str, Any]]:
         }
     names = sorted({r["schema_name"] for r in found.get("schemas") or []} | {t["schema_name"] for t in described_tables})
     schema_list = [
-        {"name": s, **texts.get((s, "", ""), {}), **({"documents": d} if d else {})}
+        {
+            "name": s,
+            **texts.get((s, "", ""), {}),
+            **({"hidden": schema_visibility[s]} if s in schema_visibility else {}),
+            **({"documents": d} if d else {}),
+        }
         for s in names
-        if (d := _documents(paths, s)) or (s, "", "") in texts
+        if (d := _documents(paths, s)) or (s, "", "") in texts or s in schema_visibility
     ]
     docs = _documents(paths, "")
     return {

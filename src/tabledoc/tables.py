@@ -5,7 +5,7 @@ row is about one thing, named by `schema_name`, `table_name` and `column_name`;
 a part that does not apply is `''`, so the dataset's rows have all three `''`.
 
     dataset             key, value: the dataset's one-valued keys
-    schemas             each schema
+    schemas             each schema and its hidden setting
     tables              each table and view: hidden, temporal coverage, sql, source_path
     columns             each column described or in the primary key: key_position, entity, dimension, granularity, asset
     metrics             each metric of a table
@@ -45,7 +45,7 @@ _AT = tuple(_WHERE)
 #: Each table: its columns and types, in order, and its primary key.
 TABLES: dict[str, tuple[dict[str, str], tuple[str, ...]]] = {
     "dataset": ({"key": _V, "value": _V}, ("key",)),
-    "schemas": ({"schema_name": _V}, ("schema_name",)),
+    "schemas": ({"schema_name": _V, "hidden": "BOOLEAN"}, ("schema_name",)),
     "tables": (
         {**_ON, "hidden": "BOOLEAN", "temporal_start": _V, "temporal_end": _V, "sql": _V, "source_path": _V},
         tuple(_ON),
@@ -224,6 +224,7 @@ def rows(
     carried: Rows | None = None,
     undescribed: set[Key] | None = None,
     views: set[Key] | None = None,
+    hidden_relations: set[Key] | None = None,
 ) -> Rows:
     """The rows of each table for ``description``.
 
@@ -232,12 +233,14 @@ def rows(
     it. ``undescribed`` are the catalog's tables and views: those with no
     description, and those dbt built that say nothing but their SQL, are written
     with `hidden` true. ``views`` are the catalog's views, whose SQL the metadata
-    already holds.
+    already holds. Hidden schemas also get a row for every physical relation
+    supplied in the hidden_relations argument.
     """
     built = not carried or any("sql" in t for t in description.tables)
     kept = {} if built else _kept(carried or {})
     described = {fold(t["schema"], t["name"]) for t in description.tables}
     viewed = {fold(*v) for v in views or set()}
+    hidden_schemas = shape.hidden_schemas(description.schemas)
 
     # `repository` from tabledoc.yml, else Git's origin; `source_path` from its root.
     where = description.source or {}
@@ -255,7 +258,9 @@ def rows(
             t = {**t, "source_path": f"{folder}/{t['source_path']}"}
         t = {**kept.get(key, {}), **t}
         hidden = t.get("hidden")
-        if hidden is None:
+        if key[0] in hidden_schemas:
+            hidden = True
+        elif hidden is None:
             hidden = undescribed is not None and not _said(t)
         coverage = t.get("temporal_coverage") or {}
         record = {
@@ -294,7 +299,7 @@ def rows(
 
     for t in description.tables:
         table(t)
-    for s, n in sorted(undescribed or set()):
+    for s, n in sorted((undescribed or set()) | (hidden_relations or set())):
         if fold(s, n) not in described:
             table({"schema": s, "name": n})
 
@@ -309,8 +314,12 @@ def rows(
     _merge(found, _on(dataset, ("", ""), language))
     for s in description.schemas:
         _merge(found, _about(s, (s["name"], "", "")))
-    names = {s["name"] for s in description.schemas} | {t["schema_name"] for t in found["tables"]}
-    found["schemas"] = [{"schema_name": s} for s in sorted(names)]
+    schema_records = {s["name"]: s for s in description.schemas}
+    names = schema_records.keys() | {t["schema_name"] for t in found["tables"]}
+    found["schemas"] = [
+        {"schema_name": name, **shape.pick(schema_records.get(name, {}), ("hidden",))}
+        for name in sorted(names)
+    ]
 
     records = [dataset, *description.tables]
     licenses = {e["id"]: e for r in records for e in r.get("licenses") or []}

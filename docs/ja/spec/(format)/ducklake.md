@@ -25,8 +25,8 @@ description: "DuckLake のカタログで説明を持つスキーマ _tabledoc �
 | テーブル | 主キー | ほかの列 |
 | --- | --- | --- |
 | `dataset` | `key` | `value`。キーは `name`・`language`・`homepage`・`repository`・`issued` (`YYYY-MM-DD`)・`update_frequency`・`image` (`files` の `path`)・`temporal_start`・`temporal_end` です |
-| `schemas` | `schema_name` | |
-| `tables` | `schema_name`・`table_name` | `hidden` (説明に `true` と書かない限り `false`)・`temporal_start`・`temporal_end`・`sql`・`source_path` |
+| `schemas` | `schema_name` | `hidden` |
+| `tables` | `schema_name`・`table_name` | `hidden` (スキーマとテーブルの設定を適用した値)・`temporal_start`・`temporal_end`・`sql`・`source_path` |
 | `columns` | `schema_name`・`table_name`・`column_name` | `key_position` (主キーの中での列の位置。0 から数え、主キーに無い列は NULL)・`entity` (値のコード体系の名前。`city` など)・`dimension` (`categorical` か `time`)・`granularity`・`asset` (値が行に属するファイルのパスのとき `true`、それ以外は `false`) |
 | `metrics` | `schema_name`・`table_name`・`metric_name` | `agg`・`expr`・`description` |
 

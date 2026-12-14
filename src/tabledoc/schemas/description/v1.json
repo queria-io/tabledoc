@@ -9,7 +9,7 @@
   "properties": {
     "$schema": { "const": "https://tabledoc.queria.io/schemas/description/v1.json" },
     "dataset": { "$ref": "#/$defs/dataset" },
-    "schemas": { "type": "array", "items": { "$ref": "#/$defs/schema" }, "description": "The schemas that have a title, a description or documents, in the order written." },
+    "schemas": { "type": "array", "items": { "$ref": "#/$defs/schema" }, "description": "The dataset schemas, with those declared in the dataset file first." },
     "tables": { "type": "array", "items": { "$ref": "#/$defs/table" }, "description": "Sorted by schema, then name." },
     "files": { "type": "array", "items": { "$ref": "#/$defs/file" }, "description": "Every file whose content goes with the description: the documents, the image and what they link to. Sorted by path." },
     "source": { "$ref": "#/$defs/source" },
@@ -131,6 +131,7 @@
         "description": { "$ref": "#/$defs/text" },
         "topics": { "$ref": "#/$defs/texts" },
         "synonyms": { "$ref": "#/$defs/texts" },
+        "hidden": { "type": "boolean" },
         "documents": { "$ref": "#/$defs/documents" }
       }
     },
