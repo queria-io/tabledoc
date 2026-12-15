@@ -71,9 +71,9 @@ description: "列の entity に書く、tabledoc が名前で知っているコ�
 | --- | --- | --- |
 | 7 | | ハイフンなしの郵便番号 |
 
-## corporate_number
+## legal_entity
 
-日本の法人番号。[国税庁](https://www.houjin-bangou.nta.go.jp/)。
+日本の法人。法人番号で識別します。[国税庁](https://www.houjin-bangou.nta.go.jp/)。
 
 | 桁数 | 先頭が一致する形 | 形 |
 | --- | --- | --- |
