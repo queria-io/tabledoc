@@ -58,6 +58,8 @@ image: docs/cover.png
 schemas:
   - name: timeseries
     title: Time series
+  - name: staging
+    hidden: true
 documents:
   - docs/methodology.md
 ```
@@ -70,9 +72,11 @@ documents:
 | `repository` | | The URL of the repository of the dataset's source code, such as `https://github.com/queria-io/dataset-boj`. When it is left out, a writer of the tables may take it from Git ([load](/spec/ducklake/load) takes `origin`) |
 | `licenses`, `sources`, `contributors`, `distributions`, `temporal_coverage`, `spatial_coverage` | | [Licenses, sources and contributors](/spec/files#licenses-sources-and-contributors), [coverage](/spec/files#coverage). Written in a table file, `licenses`, `sources` and the coverage are that table's alone |
 | `image` | | The path of an image that stands for the dataset. It is sent with the documents and keeps its path under the root |
-| `schemas` | | `name`, `title`, `title_reading`, `description`, `topics`, `synonyms`, `documents` (the schema's documents) |
+| `schemas` | | `name`, `title`, `title_reading`, `description`, `topics`, `synonyms`, `hidden`, `documents` (the schema's documents) |
 | `documents` | | Paths of the dataset's documents |
 | `annotations` | | Keys for other readers, by the reader's name ([keys for other readers](/spec/semantics#keys-for-other-readers)) |
+
+Set `schemas[].hidden: true` to omit all tables and views in that schema from lists and search. A table’s `hidden: false` does not override the schema. The data remains available to SQL.
 
 ## Table files
 

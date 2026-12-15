@@ -58,6 +58,8 @@ image: docs/cover.png
 schemas:
   - name: timeseries
     title: 時系列統計
+  - name: staging
+    hidden: true
 documents:
   - docs/methodology.md
 ```
@@ -70,9 +72,11 @@ documents:
 | `repository` | | データセットのソースコードのリポジトリの URL。例: `https://github.com/queria-io/dataset-boj`。省くと、テーブルを書くプログラムは Git から補ってかまいません ([load](/ja/spec/ducklake/load) は `origin` を使います) |
 | `licenses`・`sources`・`contributors`・`distributions`・`temporal_coverage`・`spatial_coverage` | | [ライセンス・出典・作成者](/ja/spec/files#ライセンス出典作成者)、[地域](/ja/spec/files#地域)。`licenses`・`sources` と期間・地域は、テーブルのファイルに書くとそのテーブルだけの値になります |
 | `image` | | データセットを表す画像のパス。文書と一緒に送り、ルートからのパスのまま置きます |
-| `schemas` | | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`documents` (スキーマの文書) |
+| `schemas` | | `name`・`title`・`title_reading`・`description`・`topics`・`synonyms`・`hidden`・`documents` (スキーマの文書) |
 | `documents` | | データセットの文書のパス |
 | `annotations` | | ほかの読み手のキー。読み手の名前ごとに書きます ([ほかの読み手のキー](/ja/spec/semantics#ほかの読み手のキー)) |
+
+`schemas[].hidden: true` を指定すると、そのスキーマのすべてのテーブルとビューが一覧と検索から外れます。テーブルに `hidden: false` を指定しても、スキーマの設定が優先されます。SQL でデータを参照できます。
 
 ## テーブルのファイル
 
