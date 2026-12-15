@@ -1,6 +1,23 @@
 # CHANGELOG
 
 
+## v0.23.0 (2026-12-15)
+
+### Features
+
+- Categorical を名前の列にも書けるようにし、法人の識別子を legal_entity にする
+  ([#52](https://github.com/queria-io/tabledoc/pull/52),
+  [`ee54322`](https://github.com/queria-io/tabledoc/commit/ee54322b12bebbc244e4b2e3a34ad16c849f1329))
+
+* docs: categorical を会社名・地名にも書けるようにする
+
+categorical を、行を絞り込みグループに分ける列全般に戻す（dbt の categorical と同じ）。 場所・組織の名前の列にも書ける。結合できるコードには entity を書く。
+
+* feat!: 法人の識別子の名前を corporate_number から legal_entity にする
+
+vocabulary の実体の名前にそろえる。ほかの識別子（prefecture・city）と同じく、識別するものの名前にする。
+
+
 ## v0.22.0 (2026-12-13)
 
 ### Features
