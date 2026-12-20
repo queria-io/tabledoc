@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from . import entities as code_systems
-from . import languages
+from . import languages, shape
 from .description import README, Description
 from .report import SpecError
 from .source import EXPORT_MARK
@@ -235,6 +235,9 @@ def _schema(d: Description, schema: dict[str, Any], tables: list[Table]) -> str:
 
 
 def _dataset(d: Description, schemas: list[dict[str, Any]], tables: list[Table]) -> str:
+    hidden = shape.hidden_schemas(schemas)
+    schemas = [s for s in schemas if s["name"].lower() not in hidden]
+
     def part(schema: dict[str, Any]) -> list[str]:
         title = f"### [{schema.get('title') or schema['name']} (`{schema['name']}`)]({_target(_path(schema['name']))})"
         listed = _table_list([t for t in tables if t["schema"] == schema["name"]], README)

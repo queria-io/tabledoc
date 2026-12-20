@@ -64,6 +64,9 @@ def test_schema_hidden_excludes_its_tables_and_columns_from_search(write):
     assert "sales" not in names
     assert not any(name.startswith("sales.") for name in names)
     assert "main.retail" in names
+    for page in ("README.md", "index.html", "llms.txt"):
+        assert "sales/orders/" not in pages[page]
+        assert "main/retail/" in pages[page]
     assert "sales/orders/index.html" in pages
 
 

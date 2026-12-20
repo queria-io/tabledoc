@@ -36,6 +36,8 @@ The site is made from the files alone. It connects to no database and runs no SQ
 
 ## llms.txt
 
+Hidden schemas and their tables are omitted from the dataset index and the table list in `llms.txt`. Their individual pages remain available by URL.
+
 The site's index in the form of [llms.txt](https://llmstxt.org/): the dataset's title as `#`, the first paragraph of its description as a quote, its licenses and sources, then a `## Tables` list with a link to each table's Markdown and the first paragraph of its description, and a `## Documents` list of its documents. Links are relative to the site.
 
 ## Structured data

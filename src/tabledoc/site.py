@@ -256,6 +256,7 @@ def _search(d: Description, schemas: list[dict[str, Any]], docs: list[str]) -> l
 
 def _llms(d: Description) -> str:
     record = d.dataset
+    hidden = shape.hidden_schemas(d.schemas)
     facts = [f"- {label}: {markdown._value(record[k])}" for k, label in (("licenses", "Licenses"), ("sources", "Sources"))
              if record.get(k)]
     tables = [
@@ -264,6 +265,7 @@ def _llms(d: Description) -> str:
         + f"]({markdown._target(posixpath.join(t['schema'], t['name'], README))})"
         + (f": {_summary(t)}" if t.get("description") else "")
         for t in d.tables
+        if t["schema"].lower() not in hidden
     ]
     documents = [
         f"- [{posixpath.basename(p)}]({markdown._target(p)})"

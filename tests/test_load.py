@@ -122,6 +122,17 @@ def test_schema_hidden_covers_described_and_undescribed_tables_and_views(write, 
     assert held(catalog, "tables", "table_name", "hidden") == [("orders", False), ("public_data", False)]
 
 
+def test_load_upgrades_schemas_without_hidden(write, catalog):
+    sql(catalog, "CREATE SCHEMA lake._tabledoc")
+    sql(catalog, "CREATE TABLE lake._tabledoc.schemas AS SELECT 'sales' AS schema_name")
+    root = write({"tabledoc.yml": DATASET + "name: shop\nschemas: [{name: sales, hidden: true}]\n"})
+    assert run(root, catalog) is not None
+    assert held(catalog, "schemas", "schema_name", "hidden") == [("sales", True)]
+    assert held(catalog, "tables", "table_name", "hidden") == [
+        ("extra", True), ("orders", True), ("recent", True)
+    ]
+
+
 def test_every_key_has_its_row(write, catalog):
     root = project(write)
     write(
