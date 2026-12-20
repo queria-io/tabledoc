@@ -23,7 +23,7 @@ from urllib.parse import quote, unquote
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
-from . import languages, markdown
+from . import languages, markdown, shape
 from .description import README, Description
 from .report import SpecError
 
@@ -233,9 +233,14 @@ def _search(d: Description, schemas: list[dict[str, Any]], docs: list[str]) -> l
         return {"kind": kind, "name": name, "title": str(record.get("title") or ""), "text": text, "path": path}
 
     entries = [entry("dataset", d.dataset["name"], d.dataset, "index.html")]
-    entries += [entry("schema", s["name"], s, f"{s['name']}/index.html") for s in schemas]
+    hidden_schemas = shape.hidden_schemas(schemas)
+    entries += [
+        entry("schema", s["name"], s, f"{s['name']}/index.html")
+        for s in schemas
+        if s["name"].lower() not in hidden_schemas
+    ]
     for t in d.tables:
-        if t.get("hidden"):
+        if t.get("hidden") or t["schema"].lower() in hidden_schemas:
             continue
         key, page = f"{t['schema']}.{t['name']}", f"{t['schema']}/{t['name']}/index.html"
         entries.append(entry("table", key, t, page))
@@ -251,6 +256,7 @@ def _search(d: Description, schemas: list[dict[str, Any]], docs: list[str]) -> l
 
 def _llms(d: Description) -> str:
     record = d.dataset
+    hidden = shape.hidden_schemas(d.schemas)
     facts = [f"- {label}: {markdown._value(record[k])}" for k, label in (("licenses", "Licenses"), ("sources", "Sources"))
              if record.get(k)]
     tables = [
@@ -259,6 +265,7 @@ def _llms(d: Description) -> str:
         + f"]({markdown._target(posixpath.join(t['schema'], t['name'], README))})"
         + (f": {_summary(t)}" if t.get("description") else "")
         for t in d.tables
+        if t["schema"].lower() not in hidden
     ]
     documents = [
         f"- [{posixpath.basename(p)}]({markdown._target(p)})"

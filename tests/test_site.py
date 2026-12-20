@@ -54,6 +54,22 @@ def test_a_page_next_to_each_markdown_file_with_llms_txt_and_the_index(write):
     ]
 
 
+def test_schema_hidden_excludes_its_tables_and_columns_from_search(write):
+    pages = site(write, {
+        **FILES,
+        "tabledoc.yml": FILES["tabledoc.yml"].replace("name: sales, title: Sales", "name: sales, hidden: true"),
+        "main/retail.tabledoc.yml": TABLE + "title: Retail\n",
+    })
+    names = [entry["name"] for entry in json.loads(pages["search.json"])]
+    assert "sales" not in names
+    assert not any(name.startswith("sales.") for name in names)
+    assert "main.retail" in names
+    for page in ("README.md", "index.html", "llms.txt"):
+        assert "sales/orders/" not in pages[page]
+        assert "main/retail/" in pages[page]
+    assert "sales/orders/index.html" in pages
+
+
 def test_table_page_has_its_markdown_anchors_joins_and_folded_sql(write):
     pages = site(write)
     orders = pages["sales/orders/index.html"]

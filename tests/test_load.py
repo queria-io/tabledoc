@@ -81,6 +81,58 @@ def test_writes_the_tables_and_the_folder_for_fdl_commit(write, catalog, tmp_pat
     assert (out / "files" / "sales" / "orders" / "README.md").read_text() == "Guide.\n"
 
 
+def test_schema_hidden_covers_described_and_undescribed_tables_and_views(write, lake, tmp_path):
+    from tabledoc.dump import Source, dump
+
+    catalog = lake(
+        "CREATE SCHEMA lake.Sales;"
+        "CREATE TABLE lake.Sales.orders AS SELECT 7 AS id;"
+        "CREATE TABLE lake.Sales.extra AS SELECT 3 AS id;"
+        "CREATE VIEW lake.Sales.recent AS SELECT * FROM lake.Sales.orders;"
+        "CREATE TABLE lake.main.public_data AS SELECT 5 AS id;"
+        "CREATE TABLE lake.main.undescribed AS SELECT 1 AS id"
+    )
+    visible = DATASET + "name: shop\nschemas: [{name: SALES, hidden: false}]\n"
+    root = write({
+        "src/tabledoc.yml": visible.replace("hidden: false", "hidden: true"),
+        "src/sales/orders.tabledoc.yml": TABLE + "title: Orders\nhidden: false\n",
+        "src/main/public_data.tabledoc.yml": TABLE + "title: Public data\n",
+    }) / "src"
+    report = Report()
+    assert run(root, catalog, report) is not None, report.render()
+    assert held(catalog, "schemas", "schema_name", "hidden") == [("Sales", True), ("main", None)]
+    assert held(catalog, "tables", "table_name", "hidden") == [
+        ("extra", True), ("orders", True), ("public_data", False), ("recent", True)
+    ]
+    assert sql(catalog, "SELECT sum(id) FROM lake.Sales.recent") == [(7,)]
+
+    out = tmp_path / "dumped"
+    paths = dump(Source(catalog[0], tmp_path.as_posix(), "shop"), out)
+    assert "Sales/extra.tabledoc.yml" not in paths
+    assert "Sales/recent.tabledoc.yml" not in paths
+    assert "hidden: true" in (out / "tabledoc.yml").read_text()
+    assert "hidden:" not in (out / "Sales/orders.tabledoc.yml").read_text()
+    assert run(out, catalog) is not None
+    assert held(catalog, "tables", "table_name", "hidden") == [
+        ("extra", True), ("orders", True), ("public_data", False), ("recent", True)
+    ]
+
+    write({"src/tabledoc.yml": visible})
+    assert run(root, catalog) is not None
+    assert held(catalog, "tables", "table_name", "hidden") == [("orders", False), ("public_data", False)]
+
+
+def test_load_upgrades_schemas_without_hidden(write, catalog):
+    sql(catalog, "CREATE SCHEMA lake._tabledoc")
+    sql(catalog, "CREATE TABLE lake._tabledoc.schemas AS SELECT 'sales' AS schema_name")
+    root = write({"tabledoc.yml": DATASET + "name: shop\nschemas: [{name: sales, hidden: true}]\n"})
+    assert run(root, catalog) is not None
+    assert held(catalog, "schemas", "schema_name", "hidden") == [("sales", True)]
+    assert held(catalog, "tables", "table_name", "hidden") == [
+        ("extra", True), ("orders", True), ("recent", True)
+    ]
+
+
 def test_every_key_has_its_row(write, catalog):
     root = project(write)
     write(
@@ -340,12 +392,12 @@ def test_a_value_the_table_cannot_hold_is_unfit():
 
 def test_names_are_written_as_the_catalog_spells_them(write, catalog):
     root = project(write)
+    (root / "sales" / "orders.tabledoc.yml").unlink()
+    (root / "sales" / "orders.md").unlink()
     (root / "sales" / "Orders.tabledoc.yml").write_text(
         TABLE + "description: Upper.\nprimary_key: [ID]\ncolumns: [{name: ID, description: The order}]\n",
         encoding="utf-8",
     )
-    (root / "sales" / "orders.tabledoc.yml").unlink()
-    (root / "sales" / "orders.md").unlink()
     report = Report()
     assert run(root, catalog, report, hide_undescribed=True) is not None, report.render()
     assert held(catalog, "tables", "table_name") == [("extra",), ("orders",), ("recent",)]

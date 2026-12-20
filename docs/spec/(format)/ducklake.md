@@ -25,8 +25,8 @@ The dataset, its schemas, tables and columns, and how a table is aggregated.
 | Table | Primary key | Other columns |
 | --- | --- | --- |
 | `dataset` | `key` | `value`. The keys are `name`, `language`, `homepage`, `repository`, `issued` (`YYYY-MM-DD`), `update_frequency`, `image` (a `path` of `files`), `temporal_start` and `temporal_end` |
-| `schemas` | `schema_name` | |
-| `tables` | `schema_name`, `table_name` | `hidden` (`false` unless the description says `true`), `temporal_start`, `temporal_end`, `sql`, `source_path` |
+| `schemas` | `schema_name` | `hidden` |
+| `tables` | `schema_name`, `table_name` | `hidden` (effective value after applying the schema and table settings), `temporal_start`, `temporal_end`, `sql`, `source_path` |
 | `columns` | `schema_name`, `table_name`, `column_name` | `key_position` (the column's place in the primary key, from 0; NULL when it is not in it), `entity` (the name of the code system its values come from, such as `city`), `dimension` (`categorical` or `time`), `granularity`, `asset` (`true` when its values are the paths of files that belong to the row, else `false`) |
 | `metrics` | `schema_name`, `table_name`, `metric_name` | `agg`, `expr`, `description` |
 

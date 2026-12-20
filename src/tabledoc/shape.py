@@ -31,7 +31,7 @@ DATASET_KEYS = (
     "spatial_coverage",
     "image",
 )
-SCHEMA_KEYS = ("name", "title", "title_reading", "description", "topics", "synonyms")
+SCHEMA_KEYS = ("name", "title", "title_reading", "description", "topics", "synonyms", "hidden")
 TABLE_KEYS = (
     "title",
     "title_reading",
@@ -53,6 +53,11 @@ TABLE_KEYS = (
 BUILT_KEYS = ("materialized", "sql", "depends_on", "source_path")
 COLUMN_KEYS = ("name", "title", "title_reading", "description", "topics", "synonyms", "asset")
 METRIC_KEYS = ("name", "agg", "expr", "description")
+
+
+def hidden_schemas(schemas: list[dict[str, Any]]) -> set[str]:
+    """Names of hidden schemas, compared without regard to case."""
+    return {s["name"].lower() for s in schemas if s.get("hidden") is True}
 
 
 def present(value: Any) -> bool:

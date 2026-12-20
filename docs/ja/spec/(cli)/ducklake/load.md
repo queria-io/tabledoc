@@ -16,6 +16,7 @@ fdl commit work.sqlite -m "..." --assets build/assets
 - `--schema`: 書くスキーマ (既定は `_tabledoc`)
 - dbt のプロジェクトで manifest が無いとき、カタログに dbt で作ったテーブル (`source_path` のあるテーブル) があり、説明に `sql` が無く、そのテーブルをすべて説明しているなら、`load` はその SQL を引き継ぐので、警告ではなく info として出します
 - `--out`: `fdl commit --assets` に渡すフォルダも書きます。`files` テーブルの各ファイルを `files/<path>` に置きます。`--assets <フォルダ>` を付けると、その下のファイル (ビルドが作った asset の列のファイル) を `data/` にリンクします。フォルダは空か前の `load` が書いたもので、fdl だけが書く `.fdl/` の外でなければなりません
+- `hidden: true` のスキーマでは、説明の有無にかかわらずすべてのテーブルとビューの `tables.hidden` を true にします
 - `--hide-undescribed`: 説明の無いテーブルとビューにも `tables` の行を作り、`hidden` を true にします。dbt が作ったテーブルで、SQL のほかに説明がどこにも書かれていないものも `hidden` を true にします。書き込むスキーマと、`dataset`・`schemas`・`tables`・`columns`・`files` のテーブルをすべて持つスキーマ (以前の load が書いたスキーマなど) のテーブルには行を作りません
 - 説明や主キーや配布ファイルの `tables` にあってカタログに無いテーブルと列、`varchar` でない `asset` の列はエラーです。名前は DuckDB と同じく大文字と小文字を区別せずに照合し、カタログの表記で書きます
 - 列に入らない値と、指す先の行が無い行はエラーです。ファイルの決まり (`issued` が日付であることなど) は、`validate` と同じく先に検査します
