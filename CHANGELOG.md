@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.24.0 (2026-12-20)
+
+### Features
+
+- Support hidden schemas ([#51](https://github.com/queria-io/tabledoc/pull/51),
+  [`7051018`](https://github.com/queria-io/tabledoc/commit/7051018a4ab6cb06a6e403af69e2fe1953091260))
+
+
 ## v0.23.0 (2026-12-15)
 
 ### Features
