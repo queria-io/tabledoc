@@ -32,7 +32,7 @@ def project(write):
             "README.md": "Overview.\n",
             "sales/orders.tabledoc.yml": TABLE
             + "title: Orders\ndescription: One row is one order.\nprimary_key: [id]\n"
-            + "columns:\n  - {name: id, description: The order, entity: corporate_number}\n"
+            + "columns:\n  - {name: id, description: The order, entity: legal_entity}\n"
             + "  - {name: file, asset: true}\n",
             "sales/orders.md": "Guide.\n",
             "sales/recent.tabledoc.yml": TABLE + "description: The last orders.\n",
@@ -66,7 +66,7 @@ def test_writes_the_tables_and_the_folder_for_fdl_commit(write, catalog, tmp_pat
     assert held(catalog, "table_licenses", "schema_name", "table_name", "license_id", "position") == [("", "", "CC-BY-4.0", 0)]
     assert held(catalog, "schemas", "schema_name") == [("sales",)]
     assert held(catalog, "tables", "table_name", "hidden") == [("extra", True), ("orders", False), ("recent", False)]
-    assert held(catalog, "columns", "column_name", "entity", "asset") == [("file", None, True), ("id", "corporate_number", False)]
+    assert held(catalog, "columns", "column_name", "entity", "asset") == [("file", None, True), ("id", "legal_entity", False)]
     assert held(catalog, "descriptions", "schema_name", "table_name", "column_name", "language", "title", "title_reading", "description") == [
         ("", "", "", "und", "Shop", "ショップ", None),
         ("sales", "orders", "", "und", "Orders", None, "One row is one order."),

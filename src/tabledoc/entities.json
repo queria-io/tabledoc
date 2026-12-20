@@ -45,8 +45,8 @@
     "url": "https://www.post.japanpost.jp/zipcode/",
     "forms": [{ "digits": 7, "title": "Postal code without the hyphen" }]
   },
-  "corporate_number": {
-    "title": "Corporate number of Japan",
+  "legal_entity": {
+    "title": "Legal entity of Japan, by its corporate number",
     "url": "https://www.houjin-bangou.nta.go.jp/",
     "forms": [{ "digits": 13, "title": "Corporate number" }]
   },

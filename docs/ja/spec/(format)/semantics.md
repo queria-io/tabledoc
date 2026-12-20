@@ -9,8 +9,8 @@ description: "識別子・ディメンション・メトリクスと、ほかの
 
 | キー | 値 | 意味 |
 | --- | --- | --- |
-| `entity` | コード体系の名前 (`corporate_number`・`city` など) | 列が識別子であることを示します。値がそのコード体系から取られているので、同じコード体系を書いたほかのテーブルやデータセットの列と結合できます。当てはまるものがあれば[識別子](/ja/spec/identifiers)の名前を使います。行を識別するかどうかは主キーで示します |
-| `dimension` | `categorical` か `time` | 絞り込み・グループ分けに使う列。`categorical` は、何を数えたか・どの種類の行かを決まった値で分ける列です (指標・業種・年齢階級・性別など)。場所や組織を表す列には、コードでも名前でも書きません (メッシュコード・都道府県名・会社名など。ほかのテーブルと結合できるコードには `entity` を書きます)。真偽値の列にも書きません。年の列は `dimension: time` にします。`time` は日付や期間の列です |
+| `entity` | コード体系の名前 (`legal_entity`・`city` など) | 列が識別子であることを示します。値がそのコード体系から取られているので、同じコード体系を書いたほかのテーブルやデータセットの列と結合できます。当てはまるものがあれば[識別子](/ja/spec/identifiers)の名前を使います。行を識別するかどうかは主キーで示します |
+| `dimension` | `categorical` か `time` | 絞り込み・グループ分けに使う列。`categorical` は、値ごとに行を絞り込んだりグループに分けたりできる列です (指標・業種・年齢階級・性別・会社名・地名など)。ほかのテーブルと結合できるコード (メッシュコード・法人番号など) には、代わりに `entity` を書きます。真偽値の列には書きません。年の列は `dimension: time` にします。`time` は日付や期間の列です |
 | `granularity` | `nanosecond`・`microsecond`・`millisecond`・`second`・`minute`・`hour`・`day`・`week`・`month`・`quarter`・`year` のどれか | `dimension: time` の列の細かさ。年度は `year` とし、年度の始まる月は列の `description` に書きます |
 | `metrics` (テーブル) | `[{name, agg, expr, description}]` | 集計のしかた。`agg` は `sum`・`max`・`min`・`count`・`count_distinct`・`sum_boolean`・`average`・`median`・`percentile` のどれか |
 

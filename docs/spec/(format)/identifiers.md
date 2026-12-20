@@ -71,9 +71,9 @@ A postal code of Japan. [Japan Post](https://www.post.japanpost.jp/zipcode/).
 | --- | --- | --- |
 | 7 | | Postal code without the hyphen |
 
-## corporate_number
+## legal_entity
 
-A corporate number of Japan. [National Tax Agency](https://www.houjin-bangou.nta.go.jp/).
+A legal entity of Japan, by its corporate number. [National Tax Agency](https://www.houjin-bangou.nta.go.jp/).
 
 | Digits | Starts with | Form |
 | --- | --- | --- |
