@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v0.24.2 (2026-12-24)
+
+### Bug Fixes
+
+- **licenses**: Link JP-GOV-STD-2.0 to the terms themselves
+  ([#55](https://github.com/queria-io/tabledoc/pull/55),
+  [`61c2397`](https://github.com/queria-io/tabledoc/commit/61c2397a6040d0f469563052501ebe9f12b5f659))
+
+* fix(licenses): link JP-GOV-STD-2.0 to a page that still exists
+
+* fix(licenses): link JP-GOV-STD-2.0 to the terms themselves
+
+
 ## v0.24.1 (2026-12-24)
 
 ### Bug Fixes
