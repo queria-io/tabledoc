@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v0.24.1 (2026-12-24)
+
+### Bug Fixes
+
+- **licenses**: Link JP-GOV-STD-2.0 to a page that still exists
+  ([#54](https://github.com/queria-io/tabledoc/pull/54),
+  [`03c9df7`](https://github.com/queria-io/tabledoc/commit/03c9df7c8e898cda8d9416862d25ba544c81c910))
+
+
 ## v0.24.0 (2026-12-20)
 
 ### Features
