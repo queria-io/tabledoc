@@ -589,7 +589,7 @@ def test_a_date_off_the_calendar_in_a_yaml_file_is_read_as_text_not_a_crash(writ
     assert document["tables"][0]["temporal_coverage"] == {"start": "2026-02-30"}
 
 
-@pytest.mark.parametrize("area", ["JP", "JP-13", "US-CA", "131016", "001", "150", "419", "EU"])
+@pytest.mark.parametrize("area", ["JP", "JP-13", "US-CA", "131016", "001", "003", "150", "419", "EU"])
 def test_an_area_is_a_country_a_subdivision_a_japanese_municipality_or_a_region(write, area):
     document, report = run(write({"tabledoc.yml": DATASET + f"name: d\nspatial_coverage: ['{area}']\n"}))
     assert not report.failed, report.render()
