@@ -158,8 +158,10 @@ sources:
 - A country: its ISO 3166-1 alpha-2 code (`JP`, `US`)
 - A subdivision of a country: its ISO 3166-2 code (`JP-13` for Tokyo, `US-CA` for California)
 - A municipality of Japan: its 6-digit local government code (`131016` for Chiyoda, Tokyo), the `city` code system of [Identifiers](/spec/identifiers#city)
+- The world or a region of it: the 3-digit code of a geographic region in [UN M49](https://unstats.un.org/unsd/methodology/m49/) (`"001"` for the world, `"150"` for Europe, `"142"` for Asia). Write it in quotes, so that YAML keeps it a string
+- The European Union: `EU`
 
-Any other form is an error. Write the smallest areas that cover the data, and the country when it covers all of it.
+Any other form is an error, and so are the M49 codes of countries (`392`) and of groups that are not geographic regions (`199`, the least developed countries). For a group that is not a region, such as the members of an organization, list the countries. Write the smallest areas that cover the data, and the country when it covers all of it.
 
 `temporal_coverage` is the period the data covers, `{start, end}`. Each is a year (`2020`), a month (`2020-04`) or a day (`2020-04-01`), as in ISO 8601, and a year may be written as a number. `end` is left empty while the data is still updated. Any other form is an error.
 
