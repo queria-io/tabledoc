@@ -84,5 +84,13 @@
     "title": "Postcode of Australia",
     "url": "https://auspost.com.au/",
     "forms": [{ "digits": 4, "title": "Postcode" }]
+  },
+  "country": {
+    "title": "Country or territory",
+    "url": "https://www.iso.org/iso-3166-country-codes.html",
+    "forms": [
+      { "letters": 2, "title": "Alpha-2 code, such as JP" },
+      { "letters": 3, "title": "Alpha-3 code, such as JPN" }
+    ]
   }
 }

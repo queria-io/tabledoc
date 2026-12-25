@@ -5,7 +5,7 @@ sidebar:
 description: "列の entity に書く、tabledoc が名前で知っているコード体系です。コードの形と、形どうしの関係を定めます。"
 ---
 
-列の `entity` には、値を取ったコード体系の名前を書きます ([セマンティクス](/ja/spec/semantics))。次の名前は、どのデータセットでも同じコード体系を指します。同じ名前を書いた列は、データセットをまたいで結合できます。国の接頭辞が無い名前は、日本のコード体系です。tabledoc はこれを [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json) に持っています。
+列の `entity` には、値を取ったコード体系の名前を書きます ([セマンティクス](/ja/spec/semantics))。次の名前は、どのデータセットでも同じコード体系を指します。同じ名前を書いた列は、データセットをまたいで結合できます。国の接頭辞が無い名前は、日本のコード体系です。世界の国・地域を表す `country` だけは別です。tabledoc はこれを [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json) に持っています。
 
 - `entity` がこれらの名前の列は、テーブルのページでこのページの該当する節にリンクします
 - ほかの国のコード体系は、その国の ISO 3166-1 alpha-2 のコードを小文字にし、ドットと名前を続けて名付けます (`au.sa1`、`us.geoid`)。日本の名前と重なることはありません。これらの名前は、データセットが使うときにこのページに足します
@@ -136,3 +136,12 @@ description: "列の entity に書く、tabledoc が名前で知っているコ�
 | 桁数 | 先頭が一致する形 | 形 |
 | --- | --- | --- |
 | 4 | | 郵便番号 |
+
+## country
+
+国・地域。[ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html) のコードです。世界や所得区分などの集計の行が混ざる列では、除き方を説明に書きます。
+
+| 文字数 | 先頭が一致する形 | 形 |
+| --- | --- | --- |
+| 2 | | alpha-2 コード。`JP` など |
+| 3 | | alpha-3 コード。`JPN` など |
