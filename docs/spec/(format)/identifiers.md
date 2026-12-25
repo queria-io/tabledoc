@@ -5,7 +5,7 @@ sidebar:
 description: "The code systems tabledoc knows by name, for the entity of a column: their forms and how the forms relate."
 ---
 
-A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. The names without a country prefix are code systems of Japan. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
+A column's `entity` names the code system its values come from ([Semantics](/spec/semantics)). The names below mean the same code system in every dataset, so columns that name one join across datasets. The names without a country prefix are code systems of Japan, except `country`, which covers the world. tabledoc holds them in [`entities.json`](https://github.com/queria-io/tabledoc/blob/main/src/tabledoc/entities.json).
 
 - A column whose `entity` is one of these names links to its section here, on the table's page
 - A code system of another country is named with that country's ISO 3166-1 alpha-2 code in lower case, a dot and the name (`au.sa1`, `us.geoid`), so it never takes a name of Japan's. Such names are added to this page as datasets use them
@@ -136,3 +136,12 @@ A postcode of Australia. [Australia Post](https://auspost.com.au/).
 | Digits | Starts with | Form |
 | --- | --- | --- |
 | 4 | | Postcode |
+
+## country
+
+A country or territory, by its [ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html) code. If the column also holds aggregates such as the world or income groups, say in its description how to leave them out.
+
+| Letters | Starts with | Form |
+| --- | --- | --- |
+| 2 | | Alpha-2 code, such as `JP` |
+| 3 | | Alpha-3 code, such as `JPN` |
