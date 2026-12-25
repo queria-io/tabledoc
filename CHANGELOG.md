@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v0.26.0 (2026-12-25)
+
+### Features
+
+- Accept UN M49 region codes in spatial_coverage
+  ([#57](https://github.com/queria-io/tabledoc/pull/57),
+  [`2d91d50`](https://github.com/queria-io/tabledoc/commit/2d91d50e668180601542c7acf1e76a38dbb56b67))
+
+* feat: accept UN M49 region codes in spatial_coverage
+
+* feat: accept 003 (North America) as a region
+
+
 ## v0.25.0 (2026-12-25)
 
 ### Features
