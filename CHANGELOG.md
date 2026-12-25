@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.25.0 (2026-12-25)
+
+### Features
+
+- Add the country identifier (ISO 3166-1) ([#56](https://github.com/queria-io/tabledoc/pull/56),
+  [`9286658`](https://github.com/queria-io/tabledoc/commit/9286658ae4a3d86fb78eceb1693aca9f7fda8c8f))
+
+
 ## v0.24.2 (2026-12-24)
 
 ### Bug Fixes
