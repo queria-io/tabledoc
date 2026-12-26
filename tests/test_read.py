@@ -149,6 +149,22 @@ def test_a_link_to_a_hidden_file_is_refused(write):
     assert "file-hidden" in codes(report)
 
 
+def test_a_file_git_ignores_gives_a_warning_beside_a_linked_folder(write):
+    root = write(
+        {
+            "tabledoc.yml": DATASET + "name: d\n",
+            "README.md": "[keys](keys.json) [guide](guides/a.md)\n",
+            "keys.json": "{}\n",
+            "shared/a.md": "# A\n",
+            ".gitignore": "keys.json\n",
+        }
+    )
+    (root / "guides").symlink_to(root / "shared")
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    _, report = run(root)
+    assert [f.code for f in report.findings] == ["file-ignored"]
+
+
 def test_a_file_git_ignores_gives_a_warning(write):
     root = write(
         {
