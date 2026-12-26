@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v0.26.1 (2026-12-26)
+
+### Bug Fixes
+
+- Warn of files Git ignores behind a link, and refuse settings files in any case in dump
+  ([#58](https://github.com/queria-io/tabledoc/pull/58),
+  [`9d387bd`](https://github.com/queria-io/tabledoc/commit/9d387bde3e0754a099e5ba1318e98e686a9ba601))
+
+
 ## v0.26.0 (2026-12-25)
 
 ### Features
