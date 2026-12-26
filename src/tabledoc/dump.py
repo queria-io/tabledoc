@@ -335,7 +335,9 @@ def _unsafe(path: str, settings: bool = True) -> str | None:
         return "a hidden file or folder"
     if any(_DEVICE.fullmatch(p) or p != p.rstrip(" .") for p in parts):
         return "a name Windows cannot write"
-    if settings and (parts[-1] in _SETTINGS or parts[-1].endswith(TABLE_SUFFIX)):
+    # A file system that ignores case opens these names in any case.
+    name = parts[-1].lower()
+    if settings and (name in _SETTINGS or name.endswith(TABLE_SUFFIX)):
         return "a file tabledoc or dbt reads as settings"
     return None
 

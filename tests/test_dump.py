@@ -196,6 +196,8 @@ def test_dump_does_not_write_through_a_link(loaded, tmp_path):
         ("docs/x. ", "Windows"),
         ("profiles.yml", "settings"),
         ("sales/orders.tabledoc.yml", "settings"),
+        ("TableDoc.yml", "settings"),
+        ("sales/orders.TABLEDOC.YML", "settings"),
     ],
 )
 def test_which_paths_dump_writes(path, why):
