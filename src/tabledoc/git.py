@@ -20,17 +20,20 @@ def ignored(root: Path, paths: list[str]) -> set[str]:
     """Those of ``paths`` (under ``root``) that Git ignores and does not track; none outside Git."""
     if not paths:
         return set()
+    # Git answers nothing at all when one of the paths goes through a linked folder.
+    real = {p: str((root / p).parent.resolve() / (root / p).name) for p in paths}
     try:
         done = subprocess.run(
             ["git", "-C", str(root), "check-ignore", "-z", "--stdin"],
-            input="\0".join(paths) + "\0",
+            input="\0".join(real.values()) + "\0",
             capture_output=True,
             text=True,
             check=False,
         )
     except FileNotFoundError:
         return set()
-    return {p for p in done.stdout.split("\0") if p} if done.returncode == 0 else set()
+    found = set(done.stdout.split("\0")) if done.returncode == 0 else set()
+    return {p for p in paths if real[p] in found}
 
 
 def https(url: str) -> str:
